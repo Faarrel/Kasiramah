@@ -1,12 +1,12 @@
 import { ImagePlus, Trash2, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Field, Input, Select } from '../../components/ui/Field';
 import { IconButton } from '../../components/ui/IconButton';
 import { MoneyInput } from '../../components/ui/MoneyInput';
 import { Thumb } from '../../components/ui/Thumb';
 import { Toggle } from '../../components/ui/Toggle';
-import { toast } from '../../components/ui/Toast';
+import { toast, toastError } from '../../components/ui/Toast';
 import { APP_NAME } from '../../config';
 import { patchSettings } from '../../db/repositories/settings';
 import { useModule, useSettings } from '../../hooks/useSettings';
@@ -16,11 +16,15 @@ import { cx } from '../../components/ui/cx';
 import { decodeQrImage, readQris } from '../../services/qris';
 import type { AppSettings } from '../../types';
 
-/** Edits a local copy of one settings section, saved on submit. */
+/** Called after a settings form saves: the settings page closes its dialog and names what was saved. */
+export const SettingsSaved = createContext<() => void>(() => toast('Pengaturan berhasil disimpan'));
+
+/** Edits a local copy of one settings section, saved on submit. A failed save keeps the form open. */
 function useSection<K extends keyof AppSettings>(key: K) {
   const s = useSettings()!;
+  const saved = useContext(SettingsSaved);
   const [v, setV] = useState<AppSettings[K]>(s[key]);
-  const save = async () => { await patchSettings({ [key]: v } as Partial<AppSettings>); toast('Pengaturan disimpan'); };
+  const save = async () => { try { await patchSettings({ [key]: v } as Partial<AppSettings>); saved(); } catch (e) { toastError(e); } };
   return [v, setV, save] as const;
 }
 const Form = ({ children, onSave }: { children: ReactNode; onSave: () => void }) => (
@@ -37,7 +41,7 @@ export function StoreForm() {
           <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) set({ ...v, logo: await shrinkImage(f, 320) }); }} /></label>
         {v.logo && <IconButton label="Hapus logo" tone="gray" onClick={() => set({ ...v, logo: undefined })}><Trash2 size={14} /></IconButton>}
       </div>
-      <Field label="Nama toko"><Input required value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} /></Field>
+      <Field label="Nama toko" required><Input required value={v.name} onChange={(e) => set({ ...v, name: e.target.value })} /></Field>
       <Field label="Alamat"><Input value={v.address} onChange={(e) => set({ ...v, address: e.target.value })} /></Field>
       <Field label="Telepon"><Input inputMode="tel" value={v.phone} onChange={(e) => set({ ...v, phone: e.target.value })} /></Field>
     </Form>

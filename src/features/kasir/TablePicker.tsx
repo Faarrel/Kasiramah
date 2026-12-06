@@ -5,11 +5,11 @@ import { db } from '../../db/schema';
 
 interface Props { open: boolean; onOpenChange: (o: boolean) => void; value?: string; onPick: (id: string) => void; excludeOrderId?: string }
 
-/** Grid of table chips; a table with an unpaid open bill is "terisi". */
+/** Grid of table chips; a table is "terisi" while its order is unpaid or still in progress / ready to serve. */
 export function TablePicker({ open, onOpenChange, value, onPick, excludeOrderId }: Props) {
   const tables = useLiveQuery(() => db.diningTables.toArray(), []);
   const busy = useLiveQuery(async () => {
-    const open = await db.orders.where('paymentStatus').equals('unpaid').filter((o) => o.status !== 'canceled' && o.id !== excludeOrderId).toArray();
+    const open = await db.orders.filter((o) => o.status !== 'canceled' && o.status !== 'completed' && o.id !== excludeOrderId).toArray();
     const m = new Map<string, number>();
     for (const o of open) if (o.tableId) m.set(o.tableId, (m.get(o.tableId) ?? 0) + 1);
     return m;

@@ -3,10 +3,11 @@ import { Check, ChevronDown } from 'lucide-react';
 import { Children, forwardRef, isValidElement, type InputHTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { cx } from './cx';
 
-export function Field({ label, children, hint, error, className }: { label: ReactNode; children: ReactNode; hint?: ReactNode; error?: ReactNode; className?: string }) {
+/** Labelled control. `required` adds a red star; the form itself still has to block saving. */
+export function Field({ label, children, hint, error, className, required }: { label: ReactNode; children: ReactNode; hint?: ReactNode; error?: ReactNode; className?: string; required?: boolean }) {
   return (
     <label className={cx('flex flex-col gap-1', className)}>
-      <span className="text-xs font-semibold text-ink-600">{label}</span>
+      <span className="text-xs font-semibold text-ink-600">{label}{required && <><span aria-hidden className="ml-0.5 text-danger-400">*</span><span className="sr-only"> (wajib)</span></>}</span>
       {children}
       {hint && <span className="text-xs font-medium text-ink-500">{hint}</span>}
       {error && <span role="alert" className="rounded-input bg-danger-400/25 px-3 py-1 text-xs font-semibold text-ink-900">{error}</span>}
@@ -17,7 +18,7 @@ export function Field({ label, children, hint, error, className }: { label: Reac
 /** Full width unless the caller sets a width. */
 const withWidth = (c?: string) => (c && /(^|\s)(w-|min-w-|flex-1)/.test(c) ? c : cx('w-full', c));
 
-export const inputCls = 'h-11 rounded-input bg-gray-100 px-3 text-sm font-medium text-ink-900 placeholder:text-ink-500 outline-none focus-visible:outline-2 disabled:opacity-60';
+export const inputCls = 'h-11 rounded-input border border-line bg-white px-3 text-sm font-medium text-ink-900 placeholder:text-ink-500 outline-none focus-visible:outline-2 disabled:opacity-60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cx(inputCls, withWidth(className))} {...p} />;
@@ -28,15 +29,16 @@ const enc = (v: string) => (v === '' ? EMPTY : v);
 type OptionProps = { value?: string | number; children?: ReactNode };
 
 /** Custom dropdown. Takes <option> children like a native select; onChange gets the chosen value. */
-export function Select({ value, onChange, children, className, disabled, 'aria-label': ariaLabel }: { value: string | number; onChange: (v: string) => void; children: ReactNode; className?: string; disabled?: boolean; 'aria-label'?: string }) {
+export function Select({ value, onChange, children, className, disabled, placeholder = 'Pilih', 'aria-label': ariaLabel }: { value: string | number; onChange: (v: string) => void; children: ReactNode; className?: string; disabled?: boolean; placeholder?: string; 'aria-label'?: string }) {
   const opts = Children.toArray(children).filter(isValidElement).map((o) => {
     const p = (o as ReactElement<OptionProps>).props;
     return { value: String(p.value ?? p.children), label: p.children };
   });
   return (
-    <S.Root value={enc(String(value))} onValueChange={(v) => onChange(v === EMPTY ? '' : v)} disabled={disabled}>
-      <S.Trigger aria-label={ariaLabel} className={cx(inputCls, 'flex items-center justify-between gap-2 text-left', withWidth(className))}>
-        <span className="truncate"><S.Value /></span>
+    // Radix shows the placeholder for value ''; keep '' as a real choice when an option uses it.
+    <S.Root value={String(value) === '' && !opts.some((o) => o.value === '') ? '' : enc(String(value))} onValueChange={(v) => onChange(v === EMPTY ? '' : v)} disabled={disabled}>
+      <S.Trigger aria-label={ariaLabel} className={cx(inputCls, 'flex items-center justify-between gap-2 text-left data-[placeholder]:text-ink-500', withWidth(className))}>
+        <span className="truncate"><S.Value placeholder={placeholder} /></span>
         <S.Icon className="shrink-0 text-ink-500"><ChevronDown size={16} /></S.Icon>
       </S.Trigger>
       <S.Portal>

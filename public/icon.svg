@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b1713"/><path d="M150 156l120 100-120 100z M262 156l120 100-120 100z" fill="#6ee7b7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Lapakasir: a striped warung awning (lapak) over a receipt (kasir). Content stays inside the maskable safe circle. -->
+  <rect width="512" height="512" rx="112" fill="#0b1713"/>
+  <path d="M184 220h144v172l-12-12-12 12-12-12-12 12-12-12-12 12-12-12-12 12-12-12-12 12-12-12-12 12z" fill="#f4f8f5"/>
+  <rect x="212" y="268" width="88" height="14" rx="7" fill="#9dada5"/>
+  <rect x="212" y="298" width="60" height="14" rx="7" fill="#9dada5"/>
+  <rect x="212" y="334" width="88" height="18" rx="9" fill="#10201b"/>
+  <path d="M96 140h80v60a40 40 0 0 1-80 0z" fill="#6ee7b7"/>
+  <path d="M176 140h80v60a40 40 0 0 1-80 0z" fill="#d1fae5"/>
+  <path d="M256 140h80v60a40 40 0 0 1-80 0z" fill="#6ee7b7"/>
+  <path d="M336 140h80v60a40 40 0 0 1-80 0z" fill="#d1fae5"/>
+  <rect x="84" y="112" width="344" height="40" rx="20" fill="#10b981"/>
+</svg>

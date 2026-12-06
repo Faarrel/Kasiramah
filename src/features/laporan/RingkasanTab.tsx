@@ -12,18 +12,18 @@ import { StatCard } from './StatCard';
 import type { ReportData } from './useReportData';
 
 const Box = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="rounded-card bg-white p-4"><h3 className="mb-3 text-sm font-bold">{title}</h3>{children}</section>
+  <section className="rounded-card bg-white p-4"><h2 className="mb-3 text-sm font-bold">{title}</h2>{children}</section>
 );
 
 export function summaryOf(d: ReportData) {
-  return summarize(d.orders, d.notes, d.products, d.receivables.map((r) => r.remaining));
+  return summarize(d.orders, d.notes, d.products);
 }
 
 export function RingkasanTab({ data: d, from, to }: { data: ReportData; from: Date; to: Date }) {
   const t = useTerms();
-  const profit = useCan('viewProfit'), stockOn = useModule('stock'), kasbonOn = useModule('kasbon'), staffOn = useModule('staff');
+  const profit = useCan('viewProfit'), stockOn = useModule('stock'), staffOn = useModule('staff');
   const s = summaryOf(d);
-  const cards = summaryCards(s, { profit, stock: stockOn, kasbon: kasbonOn });
+  const cards = summaryCards(s, { profit, stock: stockOn });
   const recap = paymentRecap(d.orders);
   const { top, byCategory } = topProducts(d.orders, d.products);
   const staff = perStaff(d.orders);
@@ -32,7 +32,7 @@ export function RingkasanTab({ data: d, from, to }: { data: ReportData; from: Da
       <div className="grid gap-3">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{cards.map((c) => <StatCard key={c.key} card={c} />)}</div>
         <Box title="Grafik Penjualan"><SalesChart orders={d.orders} from={from} to={to} /></Box>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <Box title="Metode Pembayaran">
             <ul className="grid gap-2">{(Object.keys(recap) as PayMethod[]).map((m) => <li key={m} className="flex justify-between text-sm font-semibold"><span>{METHOD_LABEL[m]}</span><span className="tnum">{formatRp(recap[m]!)}</span></li>)}
               {!Object.keys(recap).length && <li className="text-sm font-medium text-ink-500">Belum ada data.</li>}</ul>

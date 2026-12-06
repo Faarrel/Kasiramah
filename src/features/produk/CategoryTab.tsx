@@ -25,7 +25,7 @@ export function CategoryTab() {
         <Input aria-label="Nama kategori baru" placeholder="Nama kategori baru" className="h-10 flex-1 rounded-pill bg-white px-4" value={name} onChange={(e) => setName(e.target.value)} />
         <Button type="submit" className="h-10 rounded-pill text-sm" icon={<Plus size={16} />} disabled={!name.trim()}>Tambah</Button>
       </form>}
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {cats?.map((c, i) => (
           <li key={c.id} className="flex items-center gap-2 rounded-card bg-white p-3">
             <span className="flex-1 text-sm font-bold">{c.name} <span className="font-medium text-ink-500">· {counts?.get(c.id) ?? 0} item</span></span>

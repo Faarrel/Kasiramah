@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { QuantityStepper } from '../../components/ui/QuantityStepper';
 import { formatRp, lineNet } from '../../services/money';
 import type { OrderLine } from '../../types';
-import { LineDiscountChip, LineNoteChip } from './LineChips';
+import { LineNoteChip } from './LineChips';
 
 interface Props { line: OrderLine; decimal: boolean; maxQty?: number; onQty: (q: number) => void; onRemove: () => void; onPatch: (p: Partial<OrderLine>) => void }
 
@@ -22,7 +22,6 @@ export function CartItem({ line: l, decimal, maxQty, onQty, onRemove, onPatch }:
       </div>
       <div className="mt-2 flex gap-2">
         <LineNoteChip note={l.note} onSave={(note) => onPatch({ note })} />
-        <LineDiscountChip discount={l.discount} onSave={(discount) => onPatch({ discount })} />
       </div>
     </li>
   );

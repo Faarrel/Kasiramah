@@ -162,7 +162,7 @@ Use these exact values. Put them in CSS variables and mirror them in the Tailwin
 
 &#x20; --ink-600: #45574f;
 
-&#x20; --ink-500: #6b7c74;           /\* meta text \*/
+&#x20; --ink-500: #5a6b63;           /\* meta text \*/
 
 &#x20; --ink-400: #9dada5;           /\* disabled text and icons \*/
 
@@ -171,6 +171,8 @@ Use these exact values. Put them in CSS variables and mirror them in the Tailwin
 &#x20; --gray-100: #eef3f0;
 
 &#x20; --gray-200: #e0e8e3;
+
+&#x20; --line:     #a7b7ae; /\* field and switch edges, dark #4a5e56 \*/
 
 
 

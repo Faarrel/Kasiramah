@@ -30,11 +30,15 @@ export function ProductForm({ product, onClose }: { product?: Product | 'new'; o
   const [p, setP] = useState<Product>(blank());
   useEffect(() => { if (product) setP(product === 'new' ? blank() : { ...product }); }, [product]);
   const set = (patch: Partial<Product>) => setP({ ...p, ...patch });
-  const err = !p.name.trim() ? 'Nama wajib diisi' : p.price < 0 ? 'Harga tidak valid' : p.optionGroups.some((g) => !g.name.trim() || g.options.some((o) => !o.name.trim())) ? 'Lengkapi nama grup dan opsi' : '';
+  const err = !p.name.trim() ? 'Nama wajib diisi'
+    : cats && !cats.length ? 'Buat kategori dulu di tab Kategori'
+    : !cats?.some((c) => c.id === p.categoryId) ? 'Pilih kategori'
+    : p.price <= 0 ? 'Harga jual wajib diisi'
+    : p.optionGroups.some((g) => !g.name.trim() || g.options.some((o) => !o.name.trim())) ? 'Lengkapi nama grup dan opsi' : '';
 
   const save = async () => {
     try {
-      const final = { ...p, name: p.name.trim(), categoryId: p.categoryId || cats![0]?.id || '' };
+      const final = { ...p, name: p.name.trim() };
       if (isNew) {
         await db.products.add(final);
         if (stockOn && final.trackStock && final.stock) await db.stockMovements.add({ id: uid(), productId: final.id, type: 'restock', qty: final.stock, note: 'Stok awal', userId: '', createdAt: new Date().toISOString() });
@@ -49,7 +53,7 @@ export function ProductForm({ product, onClose }: { product?: Product | 'new'; o
 
   return (
     <Dialog open={!!product} onOpenChange={(o) => !o && onClose()} title={isNew ? `Tambah ${t.item}` : `Ubah ${t.item}`} width={620}
-      footer={<><span className="self-center text-xs font-semibold">{err}</span><Button className="ml-auto" disabled={!!err} onClick={save}>Simpan</Button></>}>
+      footer={<>{err && <span role="status" className="self-center rounded-input bg-danger-400/25 px-3 py-1.5 text-xs font-semibold">{err}</span>}<Button className="ml-auto" disabled={!!err} onClick={save}>Simpan</Button></>}>
       <div className="grid gap-3">
         <div className="flex items-center gap-3">
           <Thumb name={p.name || '?'} photo={p.photo} size={80} />
@@ -59,14 +63,14 @@ export function ProductForm({ product, onClose }: { product?: Product | 'new'; o
           </label>
           {p.photo && <Button variant="ghost" icon={<Trash2 size={14} />} onClick={() => set({ photo: undefined })}>Hapus foto</Button>}
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Nama"><Input value={p.name} onChange={(e) => set({ name: e.target.value })} /></Field>
-          <Field label="Kategori"><Select value={p.categoryId} onChange={(v) => set({ categoryId: v })}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
-          <Field label="Harga jual"><MoneyInput value={p.price} onChange={(price) => set({ price })} /></Field>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Field label="Nama" required><Input value={p.name} onChange={(e) => set({ name: e.target.value })} /></Field>
+          <Field label="Kategori" required><Select placeholder="Pilih kategori" value={p.categoryId} onChange={(v) => set({ categoryId: v })}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
+          <Field label="Harga jual" required><MoneyInput value={p.price} onChange={(price) => set({ price })} /></Field>
           {canCost && <Field label="Harga modal"><MoneyInput value={p.costPrice ?? 0} onChange={(costPrice) => set({ costPrice })} /></Field>}
-          <Field label="SKU"><Input value={p.sku ?? ''} onChange={(e) => set({ sku: e.target.value || undefined })} /></Field>
-          {barcodeOn && <Field label="Barcode"><Input inputMode="numeric" value={p.barcode ?? ''} onChange={(e) => set({ barcode: e.target.value || undefined })} /></Field>}
-          <Field label="Satuan"><Select value={p.unit} onChange={(v) => set({ unit: v })}>{[...UNITS, ...(weightOn ? WEIGHT_UNITS : [])].map((u) => <option key={u}>{u}</option>)}</Select></Field>
+          <Field label="SKU (opsional)" hint="Kode buatan toko sendiri untuk mencari produk di kasir."><Input placeholder="Contoh: KOPI-001" value={p.sku ?? ''} onChange={(e) => set({ sku: e.target.value || undefined })} /></Field>
+          {barcodeOn && <Field label="Barcode (opsional)" hint="Klik kolom ini lalu scan kemasan, atau ketik angka di bawah garis barcode."><Input inputMode="numeric" placeholder="Scan atau ketik angkanya" value={p.barcode ?? ''} onChange={(e) => set({ barcode: e.target.value || undefined })} /></Field>}
+          <Field label="Satuan" required><Select value={p.unit} onChange={(v) => set({ unit: v })}>{[...UNITS, ...(weightOn ? WEIGHT_UNITS : [])].map((u) => <option key={u}>{u}</option>)}</Select></Field>
         </div>
         <div className="grid gap-2 rounded-card bg-gray-100 p-3">
           <label className="flex items-center justify-between text-sm font-semibold">Aktif (tampil di kasir)<Toggle label="Aktif" checked={p.active} onChange={(active) => set({ active })} /></label>

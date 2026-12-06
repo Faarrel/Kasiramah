@@ -32,20 +32,20 @@ describe('totals', () => {
   it('line discount, order discount, voucher, service, tax, rounding', () => {
     const t = computeTotals({
       lines: [L(20000, 2, { discount: { type: 'percent', value: 10 } }), L(15000, 1, { options: [{ groupName: 'x', optionName: 'y', priceDelta: 5000 }] })],
-      discount: { type: 'amount', value: 5000 },
-      voucher: { type: 'percent', value: 10 },
+      discounts: [{ type: 'amount', value: 5000 }, { type: 'percent', value: 10, code: 'HEMAT10' }],
       serviceRate: 5, taxRate: 10, taxOnService: true, rounding: 500,
     });
     // gross 40000 + 20000 = 60000; line disc 4000 -> 56000; order 5000 -> 51000; voucher 5100 -> 45900
     expect(t.subtotal).toBe(60000);
     expect(t.discountAmount).toBe(4000 + 5000 + 5100);
+    expect(t.parts).toEqual([5000, 5100]);
     expect(t.serviceAmount).toBe(2295);
     expect(t.taxAmount).toBe(Math.round((45900 + 2295) * 0.1)); // 4820 (4819.5 rounds up)
     expect(t.total % 500).toBe(0);
     expect(t.total - t.roundingAmount).toBe(45900 + 2295 + t.taxAmount);
   });
   it('discount never exceeds base', () => {
-    expect(computeTotals({ lines: [L(3000)], discount: { type: 'amount', value: 5000 } }).total).toBe(0);
+    expect(computeTotals({ lines: [L(3000)], discounts: [{ type: 'amount', value: 5000 }, { type: 'percent', value: 10 }] }).total).toBe(0);
   });
   it('decimal quantity stays integer money', () => {
     expect(lineGross(L(17000, 2.5))).toBe(42500);
@@ -64,11 +64,6 @@ describe('payments', () => {
     const r = applyPayments(50000, [{ method: 'cash', value: 20000 }]);
     expect(r.covered).toBe(false);
     expect(r.remaining).toBe(30000);
-  });
-  it('kasbon covers the rest', () => {
-    const r = applyPayments(50000, [{ method: 'kasbon', value: 0 }, { method: 'cash', value: 20000 }]);
-    expect(r.covered).toBe(true);
-    expect(r.payments).toEqual([{ method: 'cash', amount: 20000, tendered: 20000 }, { method: 'kasbon', amount: 30000 }]);
   });
   it('quick cash', () => {
     expect(quickCash(16500)).toEqual([20000, 50000, 100000]);

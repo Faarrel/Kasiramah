@@ -13,13 +13,11 @@ import { toastError } from '../../components/ui/Toast';
 import { payOrder, totalsFor, type OrderDraft } from '../../db/repositories/orders';
 import { db } from '../../db/schema';
 import { useSettings } from '../../hooks/useSettings';
-import { applyPayments, formatRp, quickCash, type PayEntry } from '../../services/money';
+import { applyPayments, discountName, formatRp, quickCash, type PayEntry } from '../../services/money';
 import { maxRedeemable, pointsBalance } from '../../services/loyalty';
 import { METHOD_LABEL } from '../../services/receipt';
 import { QrisCode } from './QrisCode';
-import { customerKasbonBalance } from '../../services/receivable';
 import type { Order, PayMethod } from '../../types';
-import { CustomerInput } from './CustomerInput';
 
 interface Entry { key: number; method: PayMethod; value: number; confirmed: boolean }
 interface Props { draft: OrderDraft; onClose: () => void; onPaid: (o: Order, change: number) => void }
@@ -29,9 +27,11 @@ let k = 0;
 export function PaymentDialog({ draft, onClose, onPaid }: Props) {
   const s = useSettings()!;
   const m = s.business.modules;
-  const total = totalsFor(draft, s).total;
-  const [d, setD] = useState(draft);
-  const [entries, setEntries] = useState<Entry[]>([{ key: ++k, method: 'cash', value: 0, confirmed: true }]);
+  const t = totalsFor(draft, s);
+  const total = t.total;
+  const d = draft;
+  // No method is preselected: the cashier picks how the customer pays.
+  const [entries, setEntries] = useState<Entry[]>([]);
   const [usePoints, setUsePoints] = useState(false);
   const [pts, setPts] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -39,27 +39,25 @@ export function PaymentDialog({ draft, onClose, onPaid }: Props) {
 
   const customer = useLiveQuery(() => (d.customerId ? db.customers.get(d.customerId) : undefined), [d.customerId]);
   const balance = useLiveQuery(async () => (d.customerId ? pointsBalance(await db.points.where('customerId').equals(d.customerId).toArray()) : 0), [d.customerId]) ?? 0;
-  const debt = useLiveQuery(async () => (d.customerId ? customerKasbonBalance(d.customerId, await db.receivables.where('customerId').equals(d.customerId).toArray(), await db.receivablePayments.toArray()) : 0), [d.customerId]) ?? 0;
 
   const memberOk = m.members && !!customer?.isMember;
   const maxPts = memberOk ? maxRedeemable(balance, total, s.loyalty.pointValue, s.loyalty.minRedeem) : 0;
   const redeem = usePoints ? Math.min(pts, maxPts) : 0;
   const pointsEntry: PayEntry[] = redeem > 0 ? [{ method: 'points', value: redeem * s.loyalty.pointValue }] : [];
-  const asPay = (e: Entry): PayEntry[] => (e.method === 'cash' || e.method === 'kasbon' || e.confirmed ? [{ method: e.method, value: e.value }] : []);
+  const asPay = (e: Entry): PayEntry[] => (e.method === 'cash' || e.confirmed ? [{ method: e.method, value: e.value }] : []);
   const payEntries = [...pointsEntry, ...entries.flatMap(asPay)];
   const r = applyPayments(total, payEntries);
-  const kasbon = r.payments.find((p) => p.method === 'kasbon');
-  const overLimit = kasbon && customer?.kasbonLimit != null && debt + kasbon.amount > customer.kasbonLimit;
-  const kasbonNoCustomer = entries.some((e) => e.method === 'kasbon') && !d.customerId;
-  const ok = r.covered && !kasbonNoCustomer && !busy;
+  const ok = entries.length > 0 && r.covered && !busy;
 
-  const methods: PayMethod[] = ['cash', 'qris', 'transfer', ...(m.kasbon ? (['kasbon'] as const) : [])];
+  const methods: PayMethod[] = ['cash', 'qris', 'transfer'];
   const remainingBefore = (key: number) =>
-    applyPayments(total, [...pointsEntry, ...entries.slice(0, entries.findIndex((e) => e.key === key)).filter((e) => e.method !== 'kasbon').flatMap(asPay)]).remaining;
-  const addMethod = (method: PayMethod) => setEntries((es) => {
-    if (method === 'kasbon' && es.some((e) => e.method === 'kasbon')) return es;
-    return [...es, { key: ++k, method, value: method === 'kasbon' ? 0 : Math.max(0, r.remaining), confirmed: method === 'cash' }];
-  });
+    applyPayments(total, [...pointsEntry, ...entries.slice(0, entries.findIndex((e) => e.key === key)).flatMap(asPay)]).remaining;
+  const addMethod = (method: PayMethod) =>
+    setEntries((es) => [...es, { key: ++k, method, value: method === 'cash' ? 0 : Math.max(0, r.remaining), confirmed: method === 'cash' }]);
+  const rows: [string, number][] = [
+    ...(t.lineDiscount > 0 ? [['Diskon item', t.lineDiscount] as [string, number]] : []),
+    ...(d.discounts ?? []).map((x, i) => [discountName(x), t.parts[i]] as [string, number]).filter(([, v]) => v > 0),
+  ];
   const patch = (key: number, p: Partial<Entry>) => setEntries((es) => es.map((e) => (e.key === key ? { ...e, ...p } : e)));
 
   const process = async () => {
@@ -72,16 +70,20 @@ export function PaymentDialog({ draft, onClose, onPaid }: Props) {
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()} title="Pembayaran" width={520}
-      footer={<Button block disabled={!ok} onClick={process}>{busy ? 'Memproses...' : 'Proses Pembayaran'}</Button>}>
+      footer={<Button block disabled={!ok} onClick={process}>{busy ? 'Memproses...' : entries.length ? 'Proses Pembayaran' : 'Pilih metode pembayaran dulu'}</Button>}>
       <div className="grid gap-4">
         <div className="rounded-card bg-accent-300 p-4 text-center">
           <p className="text-xs font-semibold text-ink-600">Total</p>
           <p className="tnum text-2xl font-extrabold">{formatRp(total)}</p>
+          {rows.length > 0 && <div className="mt-3 grid gap-1 border-t border-white/70 pt-2 text-left text-xs font-semibold">
+            <div className="flex justify-between text-ink-600"><span>Subtotal</span><span className="tnum">{formatRp(t.subtotal)}</span></div>
+            {rows.map(([name, v]) => <div key={name} className="flex justify-between text-accent-700"><span>{name}</span><span className="tnum">-{formatRp(v)}</span></div>)}
+          </div>}
         </div>
         <div>
-          <p className="mb-2 text-xs font-semibold text-ink-600">Tambah metode {entries.length > 0 && '(bisa lebih dari satu)'}</p>
+          <p className="mb-2 text-xs font-semibold text-ink-600">{entries.length ? 'Tambah metode (bisa lebih dari satu)' : 'Pilih metode pembayaran'}</p>
           <div className="flex flex-wrap gap-2">
-            {methods.map((mt) => <button key={mt} type="button" onClick={() => addMethod(mt)} className="press h-10 rounded-pill bg-gray-100 px-4 text-sm font-semibold">{METHOD_LABEL[mt]}</button>)}
+            {methods.map((mt) => <button key={mt} type="button" onClick={() => addMethod(mt)} className={cx('press h-10 rounded-pill px-4 text-sm font-semibold', entries.length ? 'bg-gray-100' : 'bg-ink-900 text-white')}>{METHOD_LABEL[mt]}</button>)}
           </div>
         </div>
 
@@ -107,12 +109,6 @@ export function PaymentDialog({ draft, onClose, onPaid }: Props) {
               <Button variant={e.confirmed ? 'primary' : 'white'} className="h-10 text-sm" icon={e.confirmed ? <Check size={16} /> : undefined} onClick={() => patch(e.key, { confirmed: !e.confirmed })}>
                 {e.confirmed ? 'Diterima' : 'Konfirmasi Diterima'}
               </Button>
-            </div>}
-            {e.method === 'kasbon' && <div className="mt-2 grid gap-2">
-              {d.customerId ? <p className="text-sm font-medium">Sisa tagihan masuk piutang <b>{customer?.name}</b>. Piutang saat ini {formatRp(debt)}{customer?.kasbonLimit != null && `, limit ${formatRp(customer.kasbonLimit)}`}.</p>
-                : <div className="rounded-input bg-white"><CustomerInput value={d.customerName} onChange={(customerName) => setD({ ...d, customerName, customerId: undefined })} onPick={(c) => setD({ ...d, customerId: c.id, customerName: c.name, phone: d.phone ?? c.phone })} /></div>}
-              {kasbonNoCustomer && <p role="alert" className="rounded-input bg-danger-400/25 px-3 py-1.5 text-xs font-semibold">Kasbon butuh pelanggan terdaftar. Pilih dari daftar.</p>}
-              {overLimit && <p role="alert" className="rounded-input bg-danger-400/25 px-3 py-1.5 text-xs font-semibold">Melebihi limit kasbon pelanggan ini.</p>}
             </div>}
           </div>
         ))}

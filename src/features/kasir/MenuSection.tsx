@@ -66,10 +66,10 @@ export function MenuSection() {
   const tabs = [{ key: 'all', label: 'Semua', count: products?.length ?? 0 }, ...(cats ?? []).map((c) => ({ key: c.id, label: c.name, count: products?.filter((p) => p.categoryId === c.id).length ?? 0 }))];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col px-3 pt-3 md:px-5 md:pt-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="mr-1 text-lg font-bold short:sr-only">{t.pick}</h2>
-        <PillTabs label="Kategori" items={tabs} value={cat} onChange={setCat} className="min-w-0 flex-1 basis-60" showAllCounts />
+    <div className="flex min-h-0 flex-1 flex-col px-4 pt-4 md:px-6 md:pt-5">
+      <div className="flex min-h-12 flex-wrap items-center gap-2 max-md:min-h-0">
+        <h2 className="mr-1 text-lg font-bold max-md:sr-only short:sr-only">{t.pick}</h2>
+        <PillTabs label="Kategori" items={tabs} value={cat} onChange={setCat} className="min-w-0 flex-1 basis-60" />
       </div>
       <div className="mt-2 flex items-center gap-2">
         <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-pill bg-white px-4">
@@ -81,13 +81,13 @@ export function MenuSection() {
         {canQuick && <IconButton label={`Tambah ${t.lower} cepat`} tone="white" onClick={() => setQuick(true)}><Plus size={18} strokeWidth={1.75} /></IconButton>}
         {barcodeOn && <IconButton label="Scan barcode dengan kamera" tone="black" onClick={() => (canScanCamera() ? setScan(true) : toast('Scan kamera tidak didukung browser ini. Scanner USB/Bluetooth tetap bisa dipakai di kolom cari.', 'error'))}><ScanBarcode size={18} strokeWidth={1.75} /></IconButton>}
       </div>
-      <div className="@container scroll-thin -mr-2 mt-3 min-h-0 flex-1 overflow-y-auto pr-2 pb-20 md:pb-3">
+      <div className="@container scroll-thin -mr-2 mt-3 max-md:mt-2 min-h-0 flex-1 overflow-y-auto pr-2 pb-20 md:pb-3">
         {!list ? (
-          <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-4">{Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-[108px]" />)}</div>
+          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @md:gap-3 @2xl:grid-cols-3 @5xl:grid-cols-4">{Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-[108px]" />)}</div>
         ) : !list.length ? (
           <EmptyState icon={<UtensilsCrossed size={22} />} title={t.notFound} text={products?.length ? 'Coba kata kunci atau filter lain.' : `Belum ada ${t.lower}. Tambahkan di halaman ${t.item}.`} />
         ) : (
-          <div className="grid grid-cols-1 gap-3 @md:grid-cols-2 @2xl:grid-cols-3 @5xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @md:gap-3 @2xl:grid-cols-3 @5xl:grid-cols-4">
             {list.map((p) => (
               <MenuCard key={p.id} product={p} categoryName={cats?.find((c) => c.id === p.categoryId)?.name ?? ''} qty={productQty(lines, p.id)} optionLabel={t.option}
                 stockOn={stockOn} optionsOn={optionsOn} decimalOn={decimalOn} canFavorite={canFav}

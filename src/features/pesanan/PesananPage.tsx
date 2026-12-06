@@ -10,12 +10,13 @@ import { PillTabs } from '../../components/ui/PillTabs';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { STATUS_LABEL } from '../../components/ui/StatusChip';
 import { db } from '../../db/schema';
-import { useModule } from '../../hooks/useSettings';
+import { useModule, useOrderTypes } from '../../hooks/useSettings';
+import { TYPE_LABEL } from '../../services/receipt';
 import type { OrderStatus, OrderType } from '../../types';
 import { OrderDrawer } from './OrderDrawer';
 
 export function PesananPage() {
-  const typesOn = useModule('orderTypes');
+  const typesOn = useModule('orderTypes'), types = useOrderTypes();
   const [type, setType] = useState<OrderType | 'all'>('all');
   const [status, setStatus] = useState<OrderStatus | 'active' | 'all'>('active');
   const [pay, setPay] = useState<'all' | 'paid' | 'unpaid'>('all');
@@ -33,8 +34,8 @@ export function PesananPage() {
     && (!n || o.customerName.toLowerCase().includes(n) || o.id.toLowerCase().includes(n) || !!tname(o.tableId)?.toLowerCase().includes(n)));
   const count = (t: OrderType) => orders?.filter((o) => o.type === t).length ?? 0;
   return (
-    <Page title="Pesanan" tabs={typesOn && <PillTabs label="Jenis pesanan" value={type} onChange={setType} showAllCounts
-      items={[{ key: 'all', label: 'Semua', count: orders?.length ?? 0 }, { key: 'dine_in', label: 'Dine In', count: count('dine_in') }, { key: 'take_away', label: 'Take Away', count: count('take_away') }, { key: 'delivery', label: 'Delivery', count: count('delivery') }]} />}>
+    <Page title="Pesanan" tabs={typesOn && <PillTabs label="Jenis pesanan" value={type} onChange={setType}
+      items={[{ key: 'all' as const, label: 'Semua', count: orders?.length ?? 0 }, ...types.map((t) => ({ key: t, label: TYPE_LABEL[t], count: count(t) }))]} />}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-pill bg-white px-4">
           <Search size={16} className="text-ink-500" />
@@ -51,9 +52,9 @@ export function PesananPage() {
           <option value={1}>Hari ini</option><option value={2}>Sejak kemarin</option><option value={7}>7 hari</option><option value={30}>30 hari</option>
         </Select>
       </div>
-      {!list ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-28" />)}</div>
+      {!list ? <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-28" />)}</div>
         : !list.length ? <EmptyState icon={<ClipboardList size={22} />} title="Tidak ada pesanan" text="Ubah filter untuk melihat pesanan lain." />
-        : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{list.map((o) => <OrderCard key={o.id} order={o} tableName={tname(o.tableId)} showPayment onOpen={() => setOpenId(o.id)} />)}</div>}
+        : <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{list.map((o) => <OrderCard key={o.id} order={o} tableName={tname(o.tableId)} showPayment onOpen={() => setOpenId(o.id)} />)}</div>}
       <OrderDrawer orderId={openId} onClose={() => setOpenId(undefined)} />
     </Page>
   );

@@ -4,6 +4,7 @@ import { renderApp, setup } from '../../test/render';
 import { useCart } from '../../store/cart';
 import { KasirPage } from './KasirPage';
 import { PaymentDialog } from './PaymentDialog';
+import { pickDiscount, voucherProblem } from './OrderFooterExtras';
 import { cartToDraft } from './draft';
 import { db } from '../../db/schema';
 
@@ -29,7 +30,7 @@ describe('Kasir', () => {
   });
 
   it('Simpan Bon and Bayar are disabled when the cart is empty', async () => {
-    const s = await setup();
+    const s = await setup({ modules: { openBill: true } });
     renderApp(<KasirPage />, s);
     expect(await within(panel()).findByRole('button', { name: /Simpan Bon/ })).toBeDisabled();
     expect(within(panel()).getByRole('button', { name: 'Bayar' })).toBeDisabled();
@@ -51,15 +52,7 @@ describe('Kasir', () => {
     fireEvent.click(within(panel()).getByRole('button', { name: 'Tanpa gula' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Hapus' }));
     expect(await within(panel()).findByRole('button', { name: 'Tambah Catatan' })).toBeInTheDocument();
-
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Tambah Diskon' }));
-    fireEvent.change(await screen.findByLabelText('Persen diskon'), { target: { value: '10' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Simpan' }));
-    expect(await within(panel()).findByRole('button', { name: 'Diskon 10%' })).toBeInTheDocument();
-    expect(within(panel()).getAllByText('Rp13.500').length).toBeGreaterThan(0);
-    fireEvent.click(within(panel()).getByRole('button', { name: 'Diskon 10%' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Hapus' }));
-    expect(useCart.getState().lines[0].discount).toBeUndefined();
+    expect(within(panel()).queryByRole('button', { name: 'Tambah Diskon' })).toBeNull();
   });
 
   it('with openBill off there is no Simpan Bon and no order line, Bayar fills the row', async () => {
@@ -87,14 +80,42 @@ describe('Kasir', () => {
   });
 });
 
+describe('pickDiscount', () => {
+  const v1 = { type: 'percent' as const, value: 10, code: 'A' }, v2 = { type: 'amount' as const, value: 5000, code: 'B' };
+  const d1 = { type: 'percent' as const, value: 5, label: 'Member' }, d2 = { type: 'amount' as const, value: 2000, label: 'Promo' };
+  it('keeps one voucher and one discount, discount first', () => {
+    let s = pickDiscount([], v1);
+    s = pickDiscount(s, d1);
+    expect(s).toEqual([d1, v1]);
+    s = pickDiscount(s, v2);
+    expect(s).toEqual([d1, v2]);
+    s = pickDiscount(s, d2);
+    expect(s).toEqual([d2, v2]);
+    expect(pickDiscount(s, v2)).toEqual([d2]);
+  });
+});
+
+describe('voucherProblem', () => {
+  const v = { id: 'v', code: 'HEMAT', type: 'percent' as const, value: 10, usedCount: 0, active: true };
+  it('explains why a voucher cannot be used', () => {
+    expect(voucherProblem(v, 1000)).toBe('');
+    expect(voucherProblem({ ...v, minPurchase: 50000 }, 40000)).toBe('min Rp50.000');
+    expect(voucherProblem({ ...v, usageLimit: 2, usedCount: 2 }, 1000)).toBe('kuota habis');
+    expect(voucherProblem({ ...v, validTo: '2026-01-31' }, 1000, '2026-02-01T08:00:00Z')).toBe('berakhir');
+  });
+});
+
 describe('PaymentDialog', () => {
-  it('enables the button only when fully paid', async () => {
+  it('needs a method first, then enables the button only when fully paid', async () => {
     const s = await setup({ tax: 10 });
     const p = (await db.products.get('p1'))!;
     act(() => useCart.getState().add(p, [], 2)); // 30.000 + 10% = 33.000
     const user = (await db.users.get('u1'))!;
     renderApp(<PaymentDialog draft={cartToDraft(useCart.getState(), user, s)} onClose={() => {}} onPaid={() => {}} />, s);
     expect((await screen.findAllByText('Rp33.000')).length).toBeGreaterThan(0);
+    expect(screen.queryByLabelText('Uang diterima')).toBeNull(); // no method preselected
+    expect(screen.getByRole('button', { name: 'Pilih metode pembayaran dulu' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Tunai' }));
     const btn = screen.getByRole('button', { name: 'Proses Pembayaran' });
     expect(btn).toBeDisabled();
     fireEvent.change(screen.getByLabelText('Uang diterima'), { target: { value: '20.000' } });

@@ -2,7 +2,7 @@ import { format } from 'date-fns';
 import { id as localeId } from 'date-fns/locale';
 import { APP_NAME } from '../config';
 import type { AppSettings, Order, PayMethod } from '../types';
-import { discountValue, formatQty, formatRp, lineGross } from './money';
+import { computeTotals, discountName, discountValue, formatQty, formatRp, lineGross } from './money';
 
 /** One receipt model, rendered as text (WhatsApp), HTML (print, PNG) and ESC/POS (Bluetooth). */
 export type RLine =
@@ -11,7 +11,7 @@ export type RLine =
   | { t: 'div' }
   | { t: 'feed' };
 
-export const METHOD_LABEL: Record<PayMethod, string> = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer', kasbon: 'Kasbon', points: 'Poin' };
+export const METHOD_LABEL: Record<PayMethod, string> = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer', points: 'Poin' };
 export const TYPE_LABEL = { dine_in: 'Dine In', take_away: 'Take Away', delivery: 'Delivery' } as const;
 export const fmtDateTime = (iso: string) => format(new Date(iso), 'd MMM yyyy HH:mm', { locale: localeId });
 
@@ -41,8 +41,8 @@ export function customerReceipt(o: Order, c: ReceiptCtx): RLine[] {
     if (l.discount) L.push({ t: 'row', left: `  Diskon ${l.discount.type === 'percent' ? l.discount.value + '%' : ''}`.trimEnd(), right: '-' + formatRp(discountValue(g, l.discount)) });
   }
   L.push({ t: 'div' }, { t: 'row', left: 'Subtotal', right: formatRp(o.subtotal) });
-  const orderDisc = o.discountAmount - o.lines.reduce((sum, l) => sum + discountValue(lineGross(l), l.discount), 0);
-  if (orderDisc > 0) L.push({ t: 'row', left: o.voucherCode ? `Diskon (${o.voucherCode})` : 'Diskon', right: '-' + formatRp(orderDisc) });
+  const parts = computeTotals({ lines: o.lines, discounts: o.discounts }).parts;
+  o.discounts?.forEach((d, i) => { if (parts[i] > 0) L.push({ t: 'row', left: discountName(d), right: '-' + formatRp(parts[i]) }); });
   if (o.serviceAmount) L.push({ t: 'row', left: s.tax.serviceName, right: '+' + formatRp(o.serviceAmount) });
   if (o.taxAmount) L.push({ t: 'row', left: `${s.tax.name} (${s.tax.rate}%)`, right: '+' + formatRp(o.taxAmount) });
   if (o.roundingAmount) L.push({ t: 'row', left: 'Pembulatan', right: formatRp(o.roundingAmount) });

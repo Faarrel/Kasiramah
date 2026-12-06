@@ -38,7 +38,7 @@ export function LaporanPage() {
         </>}
         {canExport && <Button className="h-10 rounded-pill text-sm" icon={<Download size={16} />} disabled={!data} onClick={() => setExp(true)}>Export</Button>}
       </>}>
-      {!data ? <div className="grid gap-3 md:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>
+      {!data ? <div className="grid grid-cols-1 gap-3 md:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24" />)}</div>
         : tab === 'transaksi' ? <TransaksiTab data={data} filter={txFilter} setFilter={setTxFilter} />
         : tab === 'catatan' ? <CatatanTab data={data} />
         : <RingkasanTab data={data} from={from} to={to} />}

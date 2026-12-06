@@ -1,5 +1,6 @@
-import { Banknote, Blocks, ChevronRight, Database, Gift, HandCoins, Info, Landmark, LayoutGrid, MonitorSmartphone, NotebookPen, Package, Percent, Printer, QrCode, Store, Table2, Tags, UserCog, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Banknote, Blocks, ChevronRight, Database, Gift, Info, Landmark, LayoutGrid, MonitorSmartphone, NotebookPen, Package, Percent, Printer, QrCode, Store, Table2, Tags, UserCog, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import { toast } from '../../components/ui/Toast';
 import { useNavigate } from 'react-router-dom';
 import { Page } from '../../components/layout/Page';
 import { Dialog } from '../../components/ui/Dialog';
@@ -11,7 +12,7 @@ import { BackupSettings } from './BackupSettings';
 import { DiscountEditor, StaffEditor, TableEditor, UserEditor, VoucherEditor } from './editors';
 import { ModulesEditor } from './ModulesEditor';
 import { PrinterSettings } from './PrinterSettings';
-import { About, AppearanceForm, BankForm, LoyaltyForm, QrisForm, QuickNotesForm, StoreForm, TaxForm } from './SettingsForms';
+import { SettingsSaved, About, AppearanceForm, BankForm, LoyaltyForm, QrisForm, QuickNotesForm, StoreForm, TaxForm } from './SettingsForms';
 
 type Tab = 'kelola' | 'bisnis' | 'aplikasi';
 interface Row { tab: Tab; icon: LucideIcon; title: string; desc: string; to?: string; panel?: () => ReactNode; module?: ModuleName; owner?: boolean; wide?: boolean }
@@ -29,7 +30,6 @@ export function PengaturanPage() {
     { tab: 'kelola', icon: Percent, title: 'Kelola Diskon', desc: 'Atur jenis dan nilai diskon', panel: DiscountEditor, owner: true },
     { tab: 'kelola', icon: UserCog, title: 'Kelola Kasir', desc: 'Tambah, edit, dan hapus data kasir', panel: UserEditor, owner: true },
     { tab: 'kelola', icon: Users, title: 'Kelola Pelanggan', desc: 'Data pelanggan dan member', to: '/pelanggan' },
-    { tab: 'kelola', icon: HandCoins, title: 'Kelola Piutang', desc: 'Pantau dan lunasi transaksi kasbon', to: '/pelanggan?tab=piutang', module: 'kasbon' },
     { tab: 'kelola', icon: Printer, title: 'Kelola Printer', desc: 'Atur printer, header, dan footer struk', panel: PrinterSettings, wide: true },
     { tab: 'kelola', icon: QrCode, title: 'Kelola QRIS', desc: 'Atur kode QRIS untuk pembayaran digital', panel: QrisForm, owner: true },
     { tab: 'bisnis', icon: Blocks, title: 'Jenis Usaha dan Modul', desc: 'Pilih fitur yang dipakai', panel: ModulesEditor, owner: true, wide: true },
@@ -59,7 +59,7 @@ export function PengaturanPage() {
         {!owner && <li className="flex items-center gap-2 px-1 text-xs font-medium text-ink-600"><LayoutGrid size={14} />Pengaturan lain hanya untuk pemilik.</li>}
       </ul>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(undefined)} title={open?.title ?? ''} width={open?.wide ? 760 : 480}>
-        {Panel && <Panel />}
+        <SettingsSaved.Provider value={() => { toast(`${open?.title} berhasil disimpan`); setOpen(undefined); }}>{Panel && <Panel />}</SettingsSaved.Provider>
       </Dialog>
     </Page>
   );

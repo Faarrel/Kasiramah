@@ -12,7 +12,7 @@ export const DiscountEditor = () => (
   <ListEditor<DiscountPreset> table={db.discounts} blank={() => ({ id: uid(), name: '', type: 'percent', value: 0, active: true })}
     show={(d) => ({ title: d.name, sub: `${val(d.type, d.value)}${d.active ? '' : ' · nonaktif'}` })}
     validate={(d) => (!d.value || d.value <= 0 ? 'Nilai harus lebih dari 0' : d.type === 'percent' && d.value > 100 ? 'Maksimal 100%' : undefined)}
-    fields={[{ key: 'name', label: 'Nama', type: 'text', required: true }, { key: 'type', label: 'Jenis', type: 'select', options: typeOpts }, { key: 'value', label: 'Nilai', type: 'number' }, { key: 'active', label: 'Aktif', type: 'toggle' }]} />
+    fields={[{ key: 'name', label: 'Nama', type: 'text', required: true }, { key: 'type', label: 'Jenis', type: 'select', options: typeOpts }, { key: 'value', label: 'Nilai', type: 'number', required: true }, { key: 'active', label: 'Aktif', type: 'toggle' }]} />
 );
 
 export const UserEditor = () => (
@@ -34,7 +34,7 @@ export const VoucherEditor = () => (
   <ListEditor<Voucher> table={db.vouchers} blank={() => ({ id: uid(), code: '', type: 'percent', value: 0, usedCount: 0, active: true })}
     show={(v) => ({ title: v.code, sub: `${val(v.type, v.value)} · dipakai ${v.usedCount}${v.usageLimit ? `/${v.usageLimit}` : ''}${v.active ? '' : ' · nonaktif'}` })}
     validate={(v) => (!v.value || v.value <= 0 ? 'Nilai harus lebih dari 0' : v.type === 'percent' && v.value > 100 ? 'Maksimal 100%' : undefined)}
-    fields={[{ key: 'code', label: 'Kode', type: 'text', required: true, upper: true }, { key: 'type', label: 'Jenis', type: 'select', options: typeOpts }, { key: 'value', label: 'Nilai', type: 'number' },
+    fields={[{ key: 'code', label: 'Kode', type: 'text', required: true, upper: true }, { key: 'type', label: 'Jenis', type: 'select', options: typeOpts }, { key: 'value', label: 'Nilai', type: 'number', required: true },
       { key: 'minPurchase', label: 'Minimal belanja', type: 'money' }, { key: 'validFrom', label: 'Berlaku dari', type: 'date' }, { key: 'validTo', label: 'Berlaku sampai', type: 'date' },
       { key: 'usageLimit', label: 'Batas pemakaian', type: 'number' }, { key: 'active', label: 'Aktif', type: 'toggle' }]} />
 );

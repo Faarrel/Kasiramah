@@ -23,11 +23,13 @@
   --color-ink-900: #10201b;
   --color-ink-800: #1f332c;
   --color-ink-600: #45574f;
-  --color-ink-500: #6b7c74;
+  --color-ink-500: #5a6b63;
   --color-ink-400: #9dada5;
   --color-white: #ffffff;
   --color-gray-100: #eef3f0;
   --color-gray-200: #e0e8e3;
+  /* Edges of fields and switches: must stay visible on white and on the main surface. */
+  --color-line: #a7b7ae;
   --color-info-100: #dbeafe;
   --color-info-300: #93c5fd;
   --color-highlight-400: #fbbf24;
@@ -69,6 +71,7 @@
   --color-white: #17231f;
   --color-gray-100: #1f2d28;
   --color-gray-200: #2a3a34;
+  --color-line: #4a5e56;
   --color-gray-chip: #26352f;
   --color-info-100: #1c3350;
   --color-info-300: #2c5d8f;
@@ -126,12 +129,14 @@ label > input[type='search']:focus-visible { box-shadow: none; }
 .lift { transition: transform 180ms var(--ease-soft), box-shadow 180ms var(--ease-soft); }
 .lift:hover { transform: translateY(-1px); box-shadow: var(--shadow-card); }
 
+@keyframes toast-in { from { opacity: 0; transform: translateY(-24px) scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 @keyframes scale-in { from { transform: scale(0.6); } to { transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes shimmer { from { background-position: -200px 0; } to { background-position: 200px 0; } }
+.anim-toast-in { animation: toast-in 320ms var(--ease-soft); }
 .anim-slide-in { animation: slide-in 200ms var(--ease-soft); }
 .anim-scale-in { animation: scale-in 180ms var(--ease-soft); }
 .anim-fade-in { animation: fade-in 180ms var(--ease-soft); }
@@ -145,10 +150,9 @@ label > input[type='search']:focus-visible { box-shadow: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* Phones held upright: cover the app and ask to rotate. Tablets and desktop windows are never blocked. */
-@media (orientation: portrait) and (max-width: 767px) and (pointer: coarse) { .rotate-gate { display: flex; } }
-@keyframes rotate-hint { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
-.anim-rotate { animation: rotate-hint 1.8s var(--ease-soft) infinite alternate; }
+/* One modal at a time: while a confirm is open, the dialog or drawer it came from steps aside and returns when it closes. */
+body:has(.confirm-dialog) [role='dialog']:not(.confirm-dialog) { visibility: hidden; }
+
 
 /* Compact mode: tighter text on small tablets */
 .compact { font-size: 14px; }

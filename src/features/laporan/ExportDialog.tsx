@@ -26,9 +26,9 @@ const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt
 export function ExportDialog({ open, onOpenChange, tab, data, periodLabel, txFilter }: Props) {
   const s = useSettings()!;
   const t = useTerms();
-  const profit = useCan('viewProfit'), stockOn = useModule('stock'), kasbonOn = useModule('kasbon');
+  const profit = useCan('viewProfit'), stockOn = useModule('stock');
   const summary = summaryOf(data);
-  const cards = summaryCards(summary, { profit, stock: stockOn, kasbon: kasbonOn });
+  const cards = summaryCards(summary, { profit, stock: stockOn });
 
   const sheets = (): Sheet[] => {
     if (tab === 'transaksi') return [{ name: 'Transaksi', rows: filterTx(data, txFilter).map((o) => ({

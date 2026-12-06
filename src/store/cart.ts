@@ -9,8 +9,7 @@ export interface CartState {
   customerName: string; customerId?: string;
   tableId?: string; address?: string; phone?: string;
   note?: string;
-  discount?: Discount;
-  voucherCode?: string; voucherDiscount?: Discount;
+  discounts?: Discount[];
   staffId?: string;
   lines: OrderLine[];
 }
@@ -53,10 +52,10 @@ export const useCart = create<CartState & Actions>((set, get) => ({
   removeProduct: (pid) => set((s) => ({ lines: s.lines.filter((l) => l.productId !== pid) })),
   patchLine: (id, patch) => set((s) => ({ lines: s.lines.map((l) => (l.id === id ? { ...l, ...patch } : l)) })),
   set: (patch) => set(patch),
-  clear: () => set((s) => ({ ...empty(s.type), editing: undefined, discount: undefined, voucherCode: undefined, voucherDiscount: undefined, note: undefined, customerId: undefined, tableId: undefined, address: undefined, phone: undefined, staffId: undefined })),
+  clear: () => set((s) => ({ ...empty(s.type), editing: undefined, discounts: undefined, note: undefined, customerId: undefined, tableId: undefined, address: undefined, phone: undefined, staffId: undefined })),
   load: (o) => set({
     orderId: o.id, editing: o, type: o.type, customerName: o.customerName, customerId: o.customerId, tableId: o.tableId,
-    address: o.address, phone: o.phone, note: o.note, discount: o.discount, voucherCode: o.voucherCode, voucherDiscount: o.voucherDiscount,
+    address: o.address, phone: o.phone, note: o.note, discounts: o.discounts,
     staffId: o.staffId, lines: o.lines.map((l) => ({ ...l })),
   }),
 }));

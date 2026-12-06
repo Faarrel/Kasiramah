@@ -45,7 +45,7 @@ function NoteForm({ note, onClose }: { note?: CashNote | 'new'; onClose: () => v
           <Field label="Kategori"><Select value={n.category} onChange={(v) => setN({ ...n, category: v })}>{[...new Set([...s.noteCategories, n.category])].map((c) => <option key={c}>{c}</option>)}</Select></Field>
           <Field label="Atau kategori baru"><Input value={newCat} onChange={(e) => setNewCat(e.target.value)} /></Field>
         </div>
-        <Field label="Jumlah"><MoneyInput value={n.amount} onChange={(amount) => setN({ ...n, amount })} /></Field>
+        <Field label="Jumlah" required><MoneyInput value={n.amount} onChange={(amount) => setN({ ...n, amount })} /></Field>
         <Field label="Metode"><Select value={n.method} onChange={(v) => setN({ ...n, method: v as CashNote['method'] })}>{(['cash', 'qris', 'transfer'] as const).map((m) => <option key={m} value={m}>{METHOD_LABEL[m]}</option>)}</Select></Field>
         <Field label="Catatan"><Input value={n.note ?? ''} onChange={(e) => setN({ ...n, note: e.target.value || undefined })} /></Field>
       </div>
@@ -63,7 +63,7 @@ export function CatatanTab({ data }: { data: ReportData }) {
         <Button className="ml-auto h-10 rounded-pill text-sm" icon={<Plus size={16} />} onClick={() => setEdit('new')}>Catatan</Button>
       </div>
       {!data.notes.length ? <EmptyState icon={<NotebookPen size={22} />} title="Belum ada catatan kas" />
-        : <ul className="grid gap-3 lg:grid-cols-2">{data.notes.map((n) => (
+        : <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">{data.notes.map((n) => (
           <li key={n.id} className="flex items-center gap-3 rounded-card bg-white p-3">
             <Chip tone={n.type === 'in' ? 'highlight' : 'danger'} small>{n.type === 'in' ? 'Pemasukan' : 'Pengeluaran'}</Chip>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{n.category}{n.note && <span className="font-medium text-ink-600"> · {n.note}</span>}</p><p className="text-xs font-medium text-ink-500">{fmtDateTime(n.date)} · {METHOD_LABEL[n.method]}</p></div>

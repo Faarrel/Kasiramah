@@ -13,12 +13,11 @@ import { expectedCash } from '../../services/shift';
 import { useCurrentUser } from '../../store/session';
 
 export async function shiftExpected(shiftId: string, opening: number) {
-  const [orders, recPays, notes] = await Promise.all([
+  const [orders, notes] = await Promise.all([
     db.orders.where('shiftId').equals(shiftId).toArray(),
-    db.receivablePayments.where('shiftId').equals(shiftId).toArray(),
     db.cashNotes.where('shiftId').equals(shiftId).toArray(),
   ]);
-  return expectedCash(opening, orders, recPays, notes);
+  return expectedCash(opening, orders, notes);
 }
 
 export function ShiftDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {

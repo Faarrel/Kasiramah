@@ -1,8 +1,8 @@
 export type Role = 'owner' | 'cashier';
 export type OrderType = 'dine_in' | 'take_away' | 'delivery';
 export type OrderStatus = 'in_progress' | 'ready_to_serve' | 'completed' | 'canceled';
-export type PayMethod = 'cash' | 'qris' | 'transfer' | 'kasbon' | 'points';
-export type Discount = { type: 'percent' | 'amount'; value: number; label?: string };
+export type PayMethod = 'cash' | 'qris' | 'transfer' | 'points';
+export type Discount = { type: 'percent' | 'amount'; value: number; label?: string; /** Set for vouchers. */ code?: string };
 
 export interface Category { id: string; name: string; sortOrder: number }
 
@@ -52,8 +52,8 @@ export interface Order {
   tableId?: string; address?: string; phone?: string;
   lines: OrderLine[];
   note?: string;
-  discount?: Discount;
-  voucherCode?: string; voucherDiscount?: Discount;
+  /** Order-level discounts and vouchers, applied in this order. */
+  discounts?: Discount[];
   subtotal: number; discountAmount: number;
   serviceAmount: number; taxAmount: number; roundingAmount: number;
   total: number;
@@ -66,18 +66,12 @@ export interface Order {
 
 export interface Customer {
   id: string; name: string; phone?: string; email?: string; notes?: string;
-  isMember: boolean; kasbonLimit?: number;
+  isMember: boolean;
 }
 
 export interface PointsRow {
   id: string; customerId: string; delta: number;
   reason: 'earn' | 'redeem' | 'adjust'; orderId?: string; createdAt: string;
-}
-
-export interface Receivable { id: string; orderId: string; customerId: string; amount: number; createdAt: string; canceled?: boolean }
-export interface ReceivablePayment {
-  id: string; receivableId: string; amount: number;
-  method: 'cash' | 'qris' | 'transfer'; paidAt: string; userId: string; shiftId?: string;
 }
 
 export interface StockMovement {
@@ -106,11 +100,11 @@ export interface Staff { id: string; name: string; active: boolean }
 export interface DiningTable { id: string; name: string; area: string; seats: number }
 
 export type BusinessType = 'cafe' | 'warung' | 'toko' | 'jasa' | 'custom';
-export type ModuleName = 'tables' | 'orderTypes' | 'openBill' | 'kitchen' | 'options' | 'stock' | 'barcode' | 'weight' | 'kasbon' | 'members' | 'service' | 'staff';
+export type ModuleName = 'tables' | 'orderTypes' | 'openBill' | 'kitchen' | 'options' | 'stock' | 'barcode' | 'weight' | 'members' | 'service' | 'staff';
 export type Modules = Record<ModuleName, boolean>;
 export type ItemNoun = 'Menu' | 'Produk' | 'Layanan';
 
-export interface BusinessSettings { type: BusinessType; modules: Modules; itemNoun: ItemNoun }
+export interface BusinessSettings { type: BusinessType; modules: Modules; itemNoun: ItemNoun; /** Types offered with the orderTypes module; at least two. Missing means all. */ orderTypes?: OrderType[] }
 
 export interface PrinterSettings {
   driver: 'browser' | 'bluetooth';

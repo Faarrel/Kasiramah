@@ -1,5 +1,6 @@
 import { subDays, subMinutes } from 'date-fns';
 import { uid, orderId } from '../lib/id';
+import { enabledTypes } from '../services/modules';
 import { pointsEarned } from '../services/loyalty';
 import type { AppSettings, CashNote, BusinessType, Category, Customer, OptionGroup, Order, OrderLine, Product } from '../types';
 import { withTotals } from './repositories/orders';
@@ -65,7 +66,7 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
   const cashierId = uid();
   const customers: Customer[] = [
     ['Budi Santoso', '081234567801'], ['Siti Rahma', '081234567802'], ['Andi Wijaya', '081234567803'], ['Dewi Lestari', '081234567804'], ['Rina Kurnia', '081234567805'],
-  ].map(([name, phone], i) => ({ id: uid(), name, phone, isMember: true, kasbonLimit: i < 2 ? 500000 : undefined }));
+  ].map(([name, phone]) => ({ id: uid(), name, phone, isMember: true }));
   const staff = type === 'jasa' ? ['Dimas', 'Raka', 'Bayu'].map((name) => ({ id: uid(), name, active: true })) : [];
   const tables = type === 'cafe' ? [...Array.from({ length: 10 }, (_, i) => ({ id: uid(), name: `Meja ${i + 1}`, area: 'Indoor', seats: 4 })), ...Array.from({ length: 4 }, (_, i) => ({ id: uid(), name: `Teras ${i + 1}`, area: 'Outdoor', seats: 2 }))] : [];
 
@@ -79,7 +80,7 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
     return o;
   };
   const sellable = products.filter((p) => !p.trackStock || p.stock > 3);
-  const types = s.business.modules.orderTypes ? (['dine_in', 'take_away', 'delivery'] as const) : (['take_away'] as const);
+  const types = enabledTypes(s.business);
   const count = type === 'cafe' ? 30 : 15;
   for (let i = 0; i < count; i++) {
     const at = subMinutes(subDays(now, 1 + (i % 14)), Math.floor(Math.random() * 600));
@@ -87,13 +88,6 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
     const t = pick([...types]);
     orders.push(mk(at, ls, { type: t, tableId: t === 'dine_in' && tables.length ? pick(tables).id : undefined, customerName: i % 3 ? '' : pick(customers).name, staffId: staff.length ? pick(staff).id : undefined }));
   }
-  // Kasbon for the first two customers.
-  const receivables = customers.slice(0, 2).map((c, i) => {
-    const o = mk(subDays(now, 2 + i), [line(sellable[i], 2)], { customerId: c.id, customerName: c.name });
-    o.payments = [{ id: uid(), method: 'kasbon', amount: o.total, paidAt: o.createdAt }];
-    orders.push(o);
-    return { id: uid(), orderId: o.id, customerId: c.id, amount: o.total, createdAt: o.createdAt };
-  });
   // Live orders today across statuses, types, paid and unpaid.
   if (s.business.modules.openBill || s.business.modules.kitchen) {
     const live: [Order['status'], 'paid' | 'unpaid', string][] = [['in_progress', 'unpaid', 'Rudi'], ['ready_to_serve', 'paid', 'Maya'], ['in_progress', 'paid', 'Joko'], ['completed', 'paid', 'Lina'], ['canceled', 'unpaid', 'Tono'], ['ready_to_serve', 'unpaid', 'Sari']];
@@ -132,7 +126,6 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
     await db.staff.bulkAdd(staff);
     await db.diningTables.bulkAdd(tables);
     await db.orders.bulkAdd(orders);
-    await db.receivables.bulkAdd(receivables);
     await db.points.bulkAdd(points);
     await db.cashNotes.bulkAdd(notes);
     await db.discounts.bulkAdd([

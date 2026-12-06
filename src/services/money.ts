@@ -46,8 +46,7 @@ export const lineNet = (l: Pick<OrderLine, 'unitPrice' | 'options' | 'quantity' 
 
 export interface TotalsInput {
   lines: Pick<OrderLine, 'unitPrice' | 'options' | 'quantity' | 'discount'>[];
-  discount?: Discount;
-  voucher?: Discount;
+  discounts?: Discount[];
   serviceRate?: number;
   taxRate?: number;
   taxOnService?: boolean;
@@ -57,42 +56,39 @@ export interface TotalsInput {
 export interface Totals {
   subtotal: number; lineDiscount: number; orderDiscount: number; discountAmount: number;
   serviceAmount: number; taxAmount: number; roundingAmount: number; total: number;
+  /** What each order discount took off, same order as the input. */
+  parts: number[];
 }
 
-/** Order: line prices, line discounts, order discount, voucher, service, tax, rounding. */
+export const discountName = (d: Discount) =>
+  d.code ? `Voucher ${d.code}` : d.label || (d.type === 'percent' ? `Diskon ${d.value}%` : `Diskon ${formatRp(d.value)}`);
+
+/** Order: line prices, line discounts, order discounts in turn (each on what is left), service, tax, rounding. */
 export function computeTotals(i: TotalsInput): Totals {
   const subtotal = i.lines.reduce((s, l) => s + lineGross(l), 0);
   const afterLines = i.lines.reduce((s, l) => s + lineNet(l), 0);
   const lineDiscount = subtotal - afterLines;
-  const od = discountValue(afterLines, i.discount);
-  const vd = discountValue(afterLines - od, i.voucher);
-  const orderDiscount = od + vd;
-  const base = afterLines - orderDiscount;
+  let base = afterLines;
+  const parts = (i.discounts ?? []).map((d) => { const v = discountValue(base, d); base -= v; return v; });
+  const orderDiscount = afterLines - base;
   const serviceAmount = Math.round((base * (i.serviceRate ?? 0)) / 100);
   const taxAmount = Math.round(((base + (i.taxOnService ? serviceAmount : 0)) * (i.taxRate ?? 0)) / 100);
   const raw = base + serviceAmount + taxAmount;
   const total = i.rounding ? Math.round(raw / i.rounding) * i.rounding : raw;
-  return { subtotal, lineDiscount, orderDiscount, discountAmount: lineDiscount + orderDiscount, serviceAmount, taxAmount, roundingAmount: total - raw, total };
+  return { subtotal, lineDiscount, orderDiscount, discountAmount: lineDiscount + orderDiscount, serviceAmount, taxAmount, roundingAmount: total - raw, total, parts };
 }
 
 export interface PayEntry { method: PayMethod; value: number }
 export interface AppliedPayment { method: PayMethod; amount: number; tendered?: number }
 
 /**
- * Applies entries to the total in order; kasbon always last and covers whatever is left.
- * Cash may exceed what is owed; the excess is change.
+ * Applies entries to the total in order. Cash may exceed what is owed; the excess is change.
  */
 export function applyPayments(total: number, entries: PayEntry[]) {
-  const ordered = [...entries.filter((e) => e.method !== 'kasbon'), ...entries.filter((e) => e.method === 'kasbon')];
   let remaining = total;
   let change = 0;
   const payments: AppliedPayment[] = [];
-  for (const e of ordered) {
-    if (e.method === 'kasbon') {
-      if (remaining > 0) payments.push({ method: 'kasbon', amount: remaining });
-      remaining = 0;
-      continue;
-    }
+  for (const e of entries) {
     const amount = Math.max(0, Math.min(e.value, remaining));
     if (e.method === 'cash') {
       change += Math.max(0, e.value - amount);

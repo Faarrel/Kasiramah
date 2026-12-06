@@ -7,11 +7,11 @@ import type { AppSettings, Order, OrderLine, PointsRow, StockMovement } from '..
 import { uid, orderId } from '../../lib/id';
 import { db } from '../schema';
 
-type Draft = Pick<Order, 'lines' | 'discount' | 'voucherDiscount'>;
+type Draft = Pick<Order, 'lines' | 'discounts'>;
 
 export function totalsFor(o: Draft, s: AppSettings) {
   return computeTotals({
-    lines: o.lines, discount: o.discount, voucher: o.voucherDiscount,
+    lines: o.lines, discounts: o.discounts,
     serviceRate: isModuleOn(s, 'service') ? s.tax.serviceRate : 0,
     taxRate: s.tax.rate, taxOnService: s.tax.taxOnService, rounding: s.tax.rounding,
   });
@@ -50,9 +50,9 @@ export async function saveOpenBill(d: OrderDraft, s: AppSettings): Promise<Order
 
 export interface PayInput { payments: AppPayment[]; redeemPoints: number }
 
-/** Pays an order. Order, stock, points, receivable, voucher and shift change in one transaction. */
+/** Pays an order. Order, stock, points, voucher and shift change in one transaction. */
 export async function payOrder(d: OrderDraft, s: AppSettings, input: PayInput): Promise<Order> {
-  return db.transaction('rw', [db.orders, db.products, db.stockMovements, db.points, db.receivables, db.vouchers, db.shifts], async () => {
+  return db.transaction('rw', [db.orders, db.products, db.stockMovements, db.points, db.vouchers, db.shifts], async () => {
     const now = new Date().toISOString();
     const existing = await db.orders.get(d.id);
     if (existing?.paymentStatus === 'paid') throw new Error('Pesanan ini sudah dibayar.');
@@ -75,13 +75,8 @@ export async function payOrder(d: OrderDraft, s: AppSettings, input: PayInput): 
       if (earn > 0) rows.push({ id: uid(), customerId: order.customerId, delta: earn, reason: 'earn', orderId: order.id, createdAt: now });
       await db.points.bulkAdd(rows);
     }
-    const kasbon = order.payments.find((p) => p.method === 'kasbon');
-    if (kasbon) {
-      if (!order.customerId) throw new Error('Kasbon butuh pelanggan.');
-      await db.receivables.add({ id: uid(), orderId: order.id, customerId: order.customerId, amount: kasbon.amount, createdAt: now });
-    }
-    if (order.voucherCode) {
-      const v = await db.vouchers.where('code').equals(order.voucherCode).first();
+    for (const { code } of order.discounts ?? []) {
+      const v = code && await db.vouchers.where('code').equals(code).first();
       if (v) await db.vouchers.update(v.id, { usedCount: v.usedCount + 1 });
     }
     return order;
@@ -103,7 +98,7 @@ async function applyStock(lines: OrderLine[], sign: 1 | -1, type: StockMovement[
 }
 
 export async function cancelOrder(o: Order, reason: string, userId: string, s: AppSettings) {
-  await db.transaction('rw', [db.orders, db.products, db.stockMovements, db.points, db.receivables], async () => {
+  await db.transaction('rw', [db.orders, db.products, db.stockMovements, db.points], async () => {
     const now = new Date().toISOString();
     await db.orders.update(o.id, { status: 'canceled', cancelReason: reason, updatedAt: now });
     if (o.paymentStatus !== 'paid' || o.status === 'canceled') return;
@@ -111,7 +106,6 @@ export async function cancelOrder(o: Order, reason: string, userId: string, s: A
     const pts = await db.points.where('orderId').equals(o.id).toArray();
     const net = pts.reduce((a, r) => a + r.delta, 0);
     if (net && o.customerId) await db.points.add({ id: uid(), customerId: o.customerId, delta: -net, reason: 'adjust', orderId: o.id, createdAt: now });
-    await db.receivables.where('orderId').equals(o.id).modify({ canceled: true });
   });
 }
 
@@ -142,7 +136,7 @@ export async function splitOrder(o: Order, moves: Record<string, number>, s: App
     }
     if (!moved.length || !keep.length) throw new Error('Pilih sebagian item untuk dipisah.');
     await db.orders.put({ ...o, ...withTotals({ ...o, lines: keep }, s), updatedAt: now });
-    const n: Order = { ...o, ...withTotals({ ...o, lines: moved, discount: undefined, voucherDiscount: undefined, voucherCode: undefined }, s), id: orderId(), payments: [], paymentStatus: 'unpaid', queueNo: await nextQueueNo(), createdAt: now, updatedAt: now };
+    const n: Order = { ...o, ...withTotals({ ...o, lines: moved, discounts: undefined }, s), id: orderId(), payments: [], paymentStatus: 'unpaid', queueNo: await nextQueueNo(), createdAt: now, updatedAt: now };
     await db.orders.add(n);
     return n;
   });

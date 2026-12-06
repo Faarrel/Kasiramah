@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
   AppSettings, CashNote, Category, Customer, DiningTable, DiscountPreset, Order, PointsRow, Product,
-  Receivable, ReceivablePayment, Shift, Staff, StockMovement, User, Voucher,
+  Shift, Staff, StockMovement, User, Voucher,
 } from '../types';
 
 export class RestoDB extends Dexie {
@@ -11,8 +11,6 @@ export class RestoDB extends Dexie {
   orders!: EntityTable<Order, 'id'>;
   customers!: EntityTable<Customer, 'id'>;
   points!: EntityTable<PointsRow, 'id'>;
-  receivables!: EntityTable<Receivable, 'id'>;
-  receivablePayments!: EntityTable<ReceivablePayment, 'id'>;
   stockMovements!: EntityTable<StockMovement, 'id'>;
   cashNotes!: EntityTable<CashNote, 'id'>;
   shifts!: EntityTable<Shift, 'id'>;
@@ -42,6 +40,8 @@ export class RestoDB extends Dexie {
       users: 'id',
       staff: 'id',
     });
+    // Kasbon was removed: every order is paid up front.
+    this.version(2).stores({ receivables: null, receivablePayments: null });
   }
 }
 

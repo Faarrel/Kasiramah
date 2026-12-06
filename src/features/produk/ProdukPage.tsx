@@ -68,9 +68,9 @@ export function ProdukPage() {
   return (
     <Page title={t.item} tabs={<PillTabs label="Tab" value={tab} onChange={(k) => setParams(k === 'kategori' ? { tab: k } : {})} items={[{ key: 'produk', label: t.item }, { key: 'kategori', label: 'Kategori' }]} />}
       actions={tab === 'produk' && canEdit && <>
-        <label className="press flex h-10 cursor-pointer items-center gap-2 rounded-pill bg-glass px-4 text-sm font-semibold"><Upload size={16} />Import CSV
+        <label title="Import CSV" className="press flex h-10 cursor-pointer items-center gap-2 rounded-pill bg-glass px-4 text-sm font-semibold max-md:px-3"><Upload size={16} /><span className="max-md:sr-only">Import CSV</span>
           <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = ''; }} /></label>
-        <Button variant="glass" icon={<Download size={16} />} onClick={() => exportCsv(productsToRows(products ?? [], cats ?? []), `produk-${new Date().toISOString().slice(0, 10)}.csv`)}>Export CSV</Button>
+        <Button variant="glass" title="Export CSV" className="max-md:px-3" icon={<Download size={16} />} onClick={() => exportCsv(productsToRows(products ?? [], cats ?? []), `produk-${new Date().toISOString().slice(0, 10)}.csv`)}><span className="max-md:sr-only">Export CSV</span></Button>
         <Button className="h-10 rounded-pill text-sm" icon={<Plus size={16} />} onClick={() => setEdit('new')}>Tambah</Button>
       </>}>
       {tab === 'kategori' ? <CategoryTab /> : <>
@@ -84,12 +84,12 @@ export function ProdukPage() {
           </Select>
           {stockOn && <label className="flex h-10 items-center gap-2 rounded-pill bg-glass px-3 text-sm font-semibold"><Toggle label="Stok menipis" checked={low} onChange={setLow} />Stok menipis</label>}
         </div>
-        {!list ? <div className="grid gap-3 lg:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-20" />)}</div>
+        {!list ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-20" />)}</div>
           : !list.length ? <EmptyState icon={<Package size={22} />} title={t.notFound} action={canEdit && <Button className="h-10 text-sm" onClick={() => setEdit('new')}>Tambah {t.item}</Button>} />
-          : <ul className="grid gap-3 lg:grid-cols-2">
+          : <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {list.map((p) => (
               <li key={p.id} className="flex items-center gap-3 rounded-card bg-white p-2 pr-3">
-                <Thumb name={p.name} photo={p.photo} size={64} />
+                <Thumb name={p.name} photo={p.photo} size={56} className="max-[359px]:hidden" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-bold">{p.name}</p>
                   <p className="truncate text-xs font-medium text-ink-500">{cats?.find((c) => c.id === p.categoryId)?.name}{p.sku && ` · ${p.sku}`}{canCost && p.costPrice ? ` · Modal ${formatRp(p.costPrice)}` : ''}</p>
@@ -100,9 +100,11 @@ export function ProdukPage() {
                     {!p.active && <Chip tone="done" small>Nonaktif</Chip>}
                   </div>
                 </div>
-                {stockOn && p.trackStock && <IconButton label={`Stok ${p.name}`} tone="gray" onClick={() => setStockFor(p.id)}><Boxes size={16} /></IconButton>}
-                {canEdit && <IconButton label={`Ubah ${p.name}`} tone="gray" onClick={() => setEdit(p)}><Pencil size={16} /></IconButton>}
-                {canDelete && <IconButton label={`Hapus ${p.name}`} tone="gray" onClick={async () => { if (await confirm({ title: `Hapus ${p.name}?`, message: 'Riwayat transaksi tetap tersimpan.', danger: true, confirmLabel: 'Hapus' })) await db.products.delete(p.id); }}><Trash2 size={16} /></IconButton>}
+                <div className="flex shrink-0 gap-1.5">
+                {stockOn && p.trackStock && <IconButton label={`Stok ${p.name}`} tone="gray" size={36} onClick={() => setStockFor(p.id)}><Boxes size={16} /></IconButton>}
+                {canEdit && <IconButton label={`Ubah ${p.name}`} tone="gray" size={36} onClick={() => setEdit(p)}><Pencil size={16} /></IconButton>}
+                {canDelete && <IconButton label={`Hapus ${p.name}`} tone="gray" size={36} onClick={async () => { if (await confirm({ title: `Hapus ${p.name}?`, message: 'Riwayat transaksi tetap tersimpan.', danger: true, confirmLabel: 'Hapus' })) await db.products.delete(p.id); }}><Trash2 size={16} /></IconButton>}
+                </div>
               </li>
             ))}
           </ul>}

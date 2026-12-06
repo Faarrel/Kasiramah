@@ -1,7 +1,7 @@
 import type { CashNote, Order, PayMethod, Product } from '../types';
 import { lineNet } from './money';
 
-/** Orders that count as sales: paid and not canceled. Kasbon counts at sale time. */
+/** Orders that count as sales: paid and not canceled. */
 export const isSale = (o: Order) => o.paymentStatus === 'paid' && o.status !== 'canceled';
 export const saleDate = (o: Order) => o.paidAt ?? o.createdAt;
 
@@ -12,10 +12,10 @@ export const average = (sales: number, count: number) => (count ? Math.round(sal
 
 export interface Summary {
   sales: number; tax: number; trx: number; avg: number; expense: number; income: number;
-  stockValue: number; cogs: number; receivable: number; receivableCount: number; profit: number;
+  stockValue: number; cogs: number; profit: number;
 }
 
-export function summarize(orders: Order[], notes: CashNote[], products: Product[], receivableRemaining: number[]): Summary {
+export function summarize(orders: Order[], notes: CashNote[], products: Product[]): Summary {
   const sold = orders.filter(isSale);
   const sales = sold.reduce((s, o) => s + o.total, 0);
   const tax = sold.reduce((s, o) => s + o.taxAmount, 0);
@@ -23,10 +23,8 @@ export function summarize(orders: Order[], notes: CashNote[], products: Product[
   const expense = notes.filter((n) => n.type === 'out').reduce((s, n) => s + n.amount, 0);
   const income = notes.filter((n) => n.type === 'in').reduce((s, n) => s + n.amount, 0);
   const stockValue = Math.round(products.filter((p) => p.trackStock).reduce((s, p) => s + (p.costPrice ?? 0) * Math.max(0, p.stock), 0));
-  const open = receivableRemaining.filter((r) => r > 0);
   return {
     sales, tax, trx: sold.length, avg: average(sales, sold.length), expense, income, stockValue, cogs,
-    receivable: open.reduce((s, r) => s + r, 0), receivableCount: open.length,
     profit: netProfit({ sales, tax, cogs, expense, income }),
   };
 }

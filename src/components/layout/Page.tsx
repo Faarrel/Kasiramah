@@ -6,7 +6,7 @@ export function Page({ title, actions, tabs, children, className }: { title: str
   return (
     <section className="main-surf flex h-full flex-col overflow-hidden rounded-panel">
       <div className="flex flex-wrap items-center gap-3 px-4 pt-4 pb-3 md:px-6 md:pt-5">
-        <h1 className="text-lg font-bold">{title}</h1>
+        <h1 className="flex min-h-12 items-center text-lg font-bold">{title}</h1>
         {tabs}
         <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>
       </div>

@@ -9,7 +9,7 @@ export function Popover({ trigger, children, open, onOpenChange, align = 'start'
       <P.Trigger asChild>{trigger}</P.Trigger>
       <P.Portal>
         <P.Content align={align} sideOffset={8} collisionPadding={12} style={{ width }}
-          className="anim-fade-in z-50 rounded-card bg-white p-4 shadow-pop outline-none">
+          className="anim-fade-in scroll-thin z-50 max-h-(--radix-popover-content-available-height) overflow-y-auto rounded-card bg-white p-4 shadow-pop outline-none">
           {children}
         </P.Content>
       </P.Portal>

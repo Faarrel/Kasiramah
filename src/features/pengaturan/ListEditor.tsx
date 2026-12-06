@@ -37,7 +37,7 @@ export function ListEditor<T extends { id: string }>({ table, fields, blank, sho
         const v = edit[f.key] as unknown;
         if (f.type === 'toggle') return <label key={f.key} className="flex items-center justify-between rounded-card bg-gray-100 p-3 text-sm font-semibold">{f.label}<Toggle label={f.label} checked={!!v} onChange={(x) => set(f.key, x)} /></label>;
         return (
-          <Field key={f.key} label={f.label}>
+          <Field key={f.key} label={f.label} required={f.required}>
             {f.type === 'select' ? <Select value={String(v ?? '')} onChange={(v) => set(f.key, v)}>{f.options!.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
               : f.type === 'money' ? <MoneyInput value={Number(v ?? 0)} onChange={(x) => set(f.key, x || undefined)} />
               : f.type === 'number' ? <Input type="number" min={0} value={v == null ? '' : String(v)} onChange={(e) => set(f.key, e.target.value === '' ? undefined : +e.target.value)} />

@@ -2,21 +2,19 @@ import { ChevronRight, ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
 import * as D from '@radix-ui/react-dialog';
 import { useMedia } from '../../hooks/useMedia';
-import { useModule, useSettings } from '../../hooks/useSettings';
+import { useSettings } from '../../hooks/useSettings';
 import { totalsFor } from '../../db/repositories/orders';
 import { formatRp } from '../../services/money';
 import { useCart } from '../../store/cart';
 import { MenuSection } from './MenuSection';
-import { OrderLineSection } from './OrderLineSection';
 import { OrderPanel } from './OrderPanel';
 
 export function KasirPage() {
-  const openBill = useModule('openBill');
   const wide = useMedia('(min-width: 560px)');
   return (
     <div className="grid h-full gap-3 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_clamp(320px,26vw,380px)]">
+      <h1 className="sr-only">Kasir</h1>
       <section className="main-surf flex min-h-0 flex-col overflow-hidden rounded-panel">
-        {openBill && <OrderLineSection />}
         <MenuSection />
       </section>
       {wide ? <aside className="min-h-0"><OrderPanel /></aside> : <MobileCheckout />}

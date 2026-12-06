@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Select } from '../../components/ui/Field';
 import { Toggle } from '../../components/ui/Toggle';
-import { useModule } from '../../hooks/useSettings';
 import { METHOD_LABEL } from '../../services/receipt';
 import { paymentLabel } from '../../services/report';
 import type { Order } from '../../types';
@@ -19,7 +18,6 @@ export function filterTx(d: ReportData, f: { q: string; method: string; cashier:
 
 export function TransaksiTab({ data, filter, setFilter }: { data: ReportData; filter: Parameters<typeof filterTx>[1]; setFilter: (f: Parameters<typeof filterTx>[1]) => void }) {
   const [openId, setOpenId] = useState<string>();
-  const kasbonOn = useModule('kasbon');
   const list = filterTx(data, filter);
   return (
     <>
@@ -30,7 +28,7 @@ export function TransaksiTab({ data, filter, setFilter }: { data: ReportData; fi
         </label>
         <Select aria-label="Metode" className="h-10 w-auto rounded-pill bg-white" value={filter.method} onChange={(v) => setFilter({ ...filter, method: v })}>
           <option value="">Semua metode</option>
-          {(['cash', 'qris', 'transfer', ...(kasbonOn ? ['kasbon'] : []), 'points'] as const).map((m) => <option key={m} value={m}>{METHOD_LABEL[m as keyof typeof METHOD_LABEL]}</option>)}
+          {(['cash', 'qris', 'transfer', 'points'] as const).map((m) => <option key={m} value={m}>{METHOD_LABEL[m as keyof typeof METHOD_LABEL]}</option>)}
           <option value="mixed">Campuran</option>
         </Select>
         <Select aria-label="Kasir" className="h-10 w-auto rounded-pill bg-white" value={filter.cashier} onChange={(v) => setFilter({ ...filter, cashier: v })}>
@@ -39,7 +37,7 @@ export function TransaksiTab({ data, filter, setFilter }: { data: ReportData; fi
         <label className="flex h-10 items-center gap-2 rounded-pill bg-glass px-3 text-sm font-semibold"><Toggle label="Tampilkan dibatalkan" checked={filter.canceled} onChange={(canceled) => setFilter({ ...filter, canceled })} />Dibatalkan</label>
       </div>
       {!list.length ? <EmptyState icon={<ReceiptText size={22} />} title="Tidak ada transaksi" text="Ubah periode atau filter." />
-        : <ul className="grid gap-3 lg:grid-cols-2">{list.map((o) => <li key={o.id}><TxCard order={o} cashier={data.users.find((u) => u.id === o.cashierId)?.name} staff={data.staff.find((s) => s.id === o.staffId)?.name} onOpen={() => setOpenId(o.id)} /></li>)}</ul>}
+        : <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">{list.map((o) => <li key={o.id}><TxCard order={o} cashier={data.users.find((u) => u.id === o.cashierId)?.name} staff={data.staff.find((s) => s.id === o.staffId)?.name} onOpen={() => setOpenId(o.id)} /></li>)}</ul>}
       <OrderDrawer orderId={openId} onClose={() => setOpenId(undefined)} />
     </>
   );

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { enabledTypes } from '../services/modules';
 import { terms } from '../services/terms';
 import type { AppSettings, ModuleName } from '../types';
 
@@ -10,6 +11,11 @@ export const useSettings = () => useContext(SettingsContext);
 /** The single UI guard for modules. */
 export function useModule(name: ModuleName): boolean {
   return !!useSettings()?.business.modules[name];
+}
+
+export function useOrderTypes() {
+  const s = useSettings();
+  return s ? enabledTypes(s.business) : [];
 }
 
 export function useTerms() {

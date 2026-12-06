@@ -15,8 +15,10 @@ export function navItems(m: Modules | undefined, t: Terms): NavItem[] {
   ];
 }
 
+/** Phone portrait. Produk and Pelanggan are reached from Pengaturan, Kelola. */
 export function bottomItems(m: Modules | undefined): NavItem[] {
   return [
+    { to: '/', label: 'Beranda', icon: Home },
     { to: '/kasir', label: 'Kasir', icon: LayoutGrid },
     ...(m?.openBill || m?.kitchen ? [{ to: '/pesanan', label: 'Pesanan', icon: ClipboardList }] : []),
     { to: '/laporan', label: 'Laporan', icon: BarChart3 },

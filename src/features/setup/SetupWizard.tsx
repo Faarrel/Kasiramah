@@ -62,11 +62,11 @@ export function SetupWizard() {
           </>}
           {cur === 'toko' && <div className="grid gap-3">
             <h1 className="text-lg font-bold">Toko dan Pemilik</h1>
-            <Field label="Nama toko"><Input value={s.store.name} onChange={(e) => setS({ ...s, store: { ...s.store, name: e.target.value } })} /></Field>
-            <Field label="Nama pemilik"><Input value={owner.name} onChange={(e) => setOwner({ ...owner, name: e.target.value })} /></Field>
+            <Field label="Nama toko" required><Input value={s.store.name} onChange={(e) => setS({ ...s, store: { ...s.store, name: e.target.value } })} /></Field>
+            <Field label="Nama pemilik" required><Input value={owner.name} onChange={(e) => setOwner({ ...owner, name: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="PIN (6 angka)"><Input type="password" inputMode="numeric" maxLength={6} value={owner.pin} onChange={(e) => setOwner({ ...owner, pin: e.target.value.replace(/\D/g, '') })} /></Field>
-              <Field label="Ulangi PIN"><Input type="password" inputMode="numeric" maxLength={6} value={owner.pin2} onChange={(e) => setOwner({ ...owner, pin2: e.target.value.replace(/\D/g, '') })} /></Field>
+              <Field label="PIN (6 angka)" required><Input type="password" inputMode="numeric" maxLength={6} value={owner.pin} onChange={(e) => setOwner({ ...owner, pin: e.target.value.replace(/\D/g, '') })} /></Field>
+              <Field label="Ulangi PIN" required><Input type="password" inputMode="numeric" maxLength={6} value={owner.pin2} onChange={(e) => setOwner({ ...owner, pin2: e.target.value.replace(/\D/g, '') })} /></Field>
             </div>
           </div>}
           {cur === 'pajak' && <div className="grid gap-3">

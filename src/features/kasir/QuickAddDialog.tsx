@@ -27,10 +27,10 @@ export function QuickAddDialog({ open, onOpenChange, onCreated }: { open: boolea
     <Dialog open={open} onOpenChange={onOpenChange} title={`Tambah ${t.item} Cepat`} width={440}
       footer={<Button block disabled={!f.name.trim() || f.price <= 0 || !cats?.length} onClick={save}>Simpan dan Tambah ke Keranjang</Button>}>
       <div className="grid gap-3">
-        <Field label="Nama"><Input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-        <Field label="Kategori"><Select value={f.categoryId} onChange={(v) => setF({ ...f, categoryId: v })}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
+        <Field label="Nama" required><Input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
+        <Field label="Kategori" required><Select value={f.categoryId} onChange={(v) => setF({ ...f, categoryId: v })}>{cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select></Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Harga jual"><MoneyInput value={f.price} onChange={(price) => setF({ ...f, price })} /></Field>
+          <Field label="Harga jual" required><MoneyInput value={f.price} onChange={(price) => setF({ ...f, price })} /></Field>
           <Field label="Harga modal"><MoneyInput value={f.costPrice} onChange={(costPrice) => setF({ ...f, costPrice })} /></Field>
         </div>
         {stockOn && <div className="flex items-center gap-3">

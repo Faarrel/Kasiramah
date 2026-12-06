@@ -1,0 +1,25 @@
+import { BarChart3, ClipboardList, Home, LayoutGrid, Package, Settings, Users, type LucideIcon } from 'lucide-react';
+import type { Modules } from '../../types';
+import type { Terms } from '../../services/terms';
+
+export interface NavItem { to: string; label: string; icon: LucideIcon }
+
+export function navItems(m: Modules | undefined, t: Terms): NavItem[] {
+  return [
+    { to: '/kasir', label: 'Kasir', icon: LayoutGrid },
+    ...(m?.openBill || m?.kitchen ? [{ to: '/pesanan', label: 'Pesanan', icon: ClipboardList }] : []),
+    { to: '/produk', label: t.item, icon: Package },
+    { to: '/pelanggan', label: 'Pelanggan', icon: Users },
+    { to: '/laporan', label: 'Laporan', icon: BarChart3 },
+    { to: '/', label: 'Beranda', icon: Home },
+  ];
+}
+
+export function bottomItems(m: Modules | undefined): NavItem[] {
+  return [
+    { to: '/kasir', label: 'Kasir', icon: LayoutGrid },
+    ...(m?.openBill || m?.kitchen ? [{ to: '/pesanan', label: 'Pesanan', icon: ClipboardList }] : []),
+    { to: '/laporan', label: 'Laporan', icon: BarChart3 },
+    { to: '/pengaturan', label: 'Pengaturan', icon: Settings },
+  ];
+}

@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Bookmark, ChevronRight, ShoppingBasket, Trash2 } from 'lucide-react';
+import { Bookmark, ChevronRight, ShoppingBasket, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { confirm } from '../../components/ui/Confirm';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { IconButton } from '../../components/ui/IconButton';
 import { cx } from '../../components/ui/cx';
 import { Select } from '../../components/ui/Field';
 import { SegmentedControl } from '../../components/ui/SegmentedControl';
@@ -27,7 +28,8 @@ import { TotalBox } from './TotalBox';
 
 const row = 'border-t border-line';
 
-export function OrderPanel() {
+/** `onClose` is given when the panel sits in the phone sheet, which needs a visible way back to the menu. */
+export function OrderPanel({ onClose }: { onClose?: () => void }) {
   const s = useSettings();
   const user = useCurrentUser();
   const types = useOrderTypes();
@@ -68,6 +70,7 @@ export function OrderPanel() {
           onClick={async () => (await confirm({ title: 'Kosongkan keranjang?', message: c.editing ? 'Perubahan pada bon ini tidak disimpan.' : 'Semua item di keranjang akan dihapus.', confirmLabel: 'Kosongkan', danger: true })) && c.clear()}>
           <Trash2 size={14} strokeWidth={1.75} className="text-danger-400" />Kosongkan
         </button>
+        {onClose && <IconButton label="Tutup" tone="white" size={36} onClick={onClose}><X size={16} strokeWidth={1.75} /></IconButton>}
       </div>
       {c.editing && <p className="-mt-1 rounded-input border border-line bg-white px-3 py-1.5 text-xs font-semibold">Mengubah bon #{c.editing.id}</p>}
       {m.orderTypes && <SegmentedControl label="Jenis pesanan" items={types.map((key) => ({ key, label: TYPE_LABEL[key] }))} value={type} onChange={(v) => c.set({ type: v })} />}

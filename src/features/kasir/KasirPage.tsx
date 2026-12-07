@@ -44,7 +44,7 @@ function MobileCheckout() {
         <D.Content className="anim-sheet-up fixed inset-x-0 bottom-0 z-40 h-[92dvh] outline-none" aria-describedby={undefined}>
           <D.Title className="sr-only">Detail Pesanan</D.Title>
           <span aria-hidden className="absolute top-2 left-1/2 z-10 h-1 w-9 -translate-x-1/2 rounded-pill bg-gray-200" />
-          <OrderPanel />
+          <OrderPanel onClose={() => setOpen(false)} />
         </D.Content>
       </D.Portal>
     </D.Root>

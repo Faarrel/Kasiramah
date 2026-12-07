@@ -7,6 +7,8 @@ import { APP_NAME } from './src/config.ts';
 
 export default defineConfig({
   plugins: [
+    // The installed app should not pinch or double-tap zoom like a web page; the website keeps zoom for accessibility.
+    { name: 'app-viewport', transformIndexHtml: (html) => (process.env.TAURI_ENV_PLATFORM ? html.replace('viewport-fit=cover', 'maximum-scale=1, user-scalable=no, viewport-fit=cover') : html) },
     react(),
     tailwindcss(),
     VitePWA({

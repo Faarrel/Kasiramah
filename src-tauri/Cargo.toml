@@ -1,12 +1,12 @@
 [package]
-name = "lapakasir"
+name = "kasiramah"
 version = "0.1.0"
-description = "Lapakasir, aplikasi kasir offline untuk UMKM"
+description = "Kasiramah, aplikasi kasir offline untuk UMKM"
 edition = "2024"
 rust-version = "1.92"
 
 [lib]
-name = "lapakasir_lib"
+name = "kasiramah_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

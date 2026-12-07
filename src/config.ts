@@ -1,5 +1,5 @@
 /** Working product name. Rename the app here only. */
-export const APP_NAME = 'Lapakasir';
+export const APP_NAME = 'Kasiramah';
 
 /** Feature flags. */
 export const FEATURES = {

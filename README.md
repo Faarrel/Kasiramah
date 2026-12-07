@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="public/logo-192.png" width="96" alt="Logo Lapakasir" />
+  <img src="public/logo-192.png" width="96" alt="Logo Kasiramah" />
 </p>
 
-<h1 align="center">Lapakasir</h1>
+<h1 align="center">Kasiramah</h1>
 
 <p align="center">
   Aplikasi kasir (POS) <b>offline</b> untuk UMKM Indonesia: kafe, warung, toko, dan usaha jasa.<br/>
@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <b><a href="https://lapakasir.pages.dev">Coba demo: lapakasir.pages.dev</a></b>
+  <b><a href="https://kasiramah.pages.dev">Coba demo: kasiramah.pages.dev</a></b>
 </p>
 
 ![Halaman Kasir](docs/screenshots/03-kasir.png)
@@ -30,7 +30,7 @@
 
 ## Daftar Isi
 
-- [Kenapa Lapakasir](#kenapa-lapakasir)
+- [Kenapa Kasiramah](#kenapa-kasiramah)
 - [Fitur](#fitur)
 - [Tangkapan Layar](#tangkapan-layar)
 - [Mulai Cepat](#mulai-cepat)
@@ -45,7 +45,7 @@
 - [Perintah](#perintah)
 - [Rencana](#rencana)
 
-## Kenapa Lapakasir
+## Kenapa Kasiramah
 
 - **Tanpa internet.** Setelah dibuka sekali, aplikasi tetap jalan walau Wi-Fi mati. Cocok untuk warung dengan sinyal naik-turun.
 - **Tanpa server dan tanpa biaya bulanan.** Semua data (menu, transaksi, laporan, foto) disimpan di perangkat itu sendiri.
@@ -135,8 +135,8 @@ Semua tangkapan layar diambil di mode desktop (1440 × 900) dengan data contoh j
 Yang dibutuhkan: **Node.js 20.19 atau 22.12 ke atas**.
 
 ```bash
-git clone https://github.com/Faarrel/Lapakasir.git
-cd Lapakasir
+git clone https://github.com/Faarrel/Kasiramah.git
+cd Kasiramah
 npm install
 npm run dev
 ```
@@ -176,8 +176,8 @@ Workflow [`.github/workflows/build-apps.yml`](.github/workflows/build-apps.yml) 
 
 1. Buka tab **Actions**, pilih run terakhir yang berhasil.
 2. Di bagian **Artifacts**, unduh:
-   - `lapakasir-windows` berisi installer `.exe` (NSIS), `.msi`, dan `Lapakasir-portable.exe` yang langsung jalan tanpa instalasi. Versi portable butuh WebView2, yang sudah ada di Windows 11 dan Windows 10 yang ter-update; datanya tetap tersimpan di PC tempat ia dijalankan, jadi pindahkan dengan Export/Import Backup.
-   - `lapakasir-android` berisi `Lapakasir.apk` (untuk HP/tablet ARM, yaitu hampir semua perangkat Android).
+   - `kasiramah-windows` berisi installer `.exe` (NSIS), `.msi`, dan `Kasiramah-portable.exe` yang langsung jalan tanpa instalasi. Versi portable butuh WebView2, yang sudah ada di Windows 11 dan Windows 10 yang ter-update; datanya tetap tersimpan di PC tempat ia dijalankan, jadi pindahkan dengan Export/Import Backup.
+   - `kasiramah-android` berisi `Kasiramah.apk` (untuk HP/tablet ARM, yaitu hampir semua perangkat Android).
 3. Untuk APK: salin ke HP, buka, lalu izinkan "Instal aplikasi tak dikenal".
 
 Artifact hanya bisa diunduh oleh akun GitHub yang login dan hilang setelah 90 hari. Untuk unduhan publik, buat tag versi; hasil build otomatis dilampirkan ke halaman **Releases**:
@@ -192,18 +192,18 @@ git push origin v0.1.0
 Android hanya mau meng-update aplikasi yang ditandatangani dengan kunci yang **sama**. Tanpa pengaturan, workflow memakai kunci sementara yang berbeda setiap build, sehingga versi baru harus di-uninstall dulu (dan **datanya ikut terhapus**). Buat kunci tetap sekali saja:
 
 ```bash
-keytool -genkeypair -v -keystore lapakasir.jks -alias lapakasir -keyalg RSA -keysize 2048 -validity 10000
+keytool -genkeypair -v -keystore kasiramah.jks -alias kasiramah -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 Lalu di GitHub: **Settings → Secrets and variables → Actions → New repository secret**, tambahkan:
 
 | Secret | Isi |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | Isi file `lapakasir.jks` dalam base64 (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lapakasir.jks"))`, Linux/Mac: `base64 -w0 lapakasir.jks`) |
+| `ANDROID_KEYSTORE_BASE64` | Isi file `kasiramah.jks` dalam base64 (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("kasiramah.jks"))`, Linux/Mac: `base64 -w0 kasiramah.jks`) |
 | `ANDROID_KEYSTORE_PASSWORD` | Password keystore |
-| `ANDROID_KEY_ALIAS` | `lapakasir` (alias di perintah di atas) |
+| `ANDROID_KEY_ALIAS` | `kasiramah` (alias di perintah di atas) |
 
-Simpan `lapakasir.jks` dan password-nya baik-baik dan **jangan di-commit**. Kalau hilang, aplikasi yang sudah terpasang tidak bisa di-update lagi.
+Simpan `kasiramah.jks` dan password-nya baik-baik dan **jangan di-commit**. Kalau hilang, aplikasi yang sudah terpasang tidak bisa di-update lagi.
 
 ### Build sendiri
 
@@ -236,7 +236,7 @@ Untuk Mac dan Linux, ikuti [prasyarat Tauri](https://v2.tauri.app/start/prerequi
 
    ```bash
    npm run tauri android init                              # sekali saja, membuat src-tauri/gen/android
-   npm run tauri icon "public/Lapakasir Logo.png"          # pasang ikon Lapakasir ke proyek Android
+   npm run tauri icon public/logo.png          # pasang ikon Kasiramah ke proyek Android
    npm run tauri android dev                               # jalankan di HP (USB debugging) atau emulator
    npm run tauri android build -- --apk --target aarch64 armv7
    ```
@@ -253,7 +253,7 @@ iOS juga didukung Tauri, tetapi hanya bisa di-build di Mac dengan Xcode.
 
 ## Hosting Demo di Cloudflare
 
-Demo di [lapakasir.pages.dev](https://lapakasir.pages.dev) di-hosting gratis di **Cloudflare Pages** yang tersambung ke repo ini: setiap push ke `main` otomatis di-build dan di-deploy ulang dalam satu sampai dua menit. Push ke branch lain mendapat alamat preview sendiri, misalnya `nama-branch.lapakasir.pages.dev`.
+Demo di [kasiramah.pages.dev](https://kasiramah.pages.dev) di-hosting gratis di **Cloudflare Pages** yang tersambung ke repo ini: setiap push ke `main` otomatis di-build dan di-deploy ulang dalam satu sampai dua menit. Push ke branch lain mendapat alamat preview sendiri, misalnya `nama-branch.kasiramah.pages.dev`.
 
 Untuk membuatnya di akun Cloudflare sendiri (misalnya setelah fork):
 

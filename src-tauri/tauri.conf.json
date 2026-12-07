@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Lapakasir",
+  "productName": "Kasiramah",
   "version": "0.1.0",
-  "identifier": "id.lapakasir.app",
+  "identifier": "id.kasiramah.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Lapakasir",
+        "title": "Kasiramah",
         "width": 1280,
         "height": 800,
         "minWidth": 360,

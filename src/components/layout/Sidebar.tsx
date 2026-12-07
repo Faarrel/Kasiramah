@@ -24,8 +24,8 @@ export function Sidebar() {
     // Same 14px inset in both widths so icons stay at x=36 when toggling; only the labels appear.
     <nav aria-label="Navigasi utama" className={cx('no-scrollbar hidden shrink-0 flex-col items-stretch gap-2 overflow-x-hidden overflow-y-auto px-[14px] py-4 md:flex', wide ? 'w-[208px]' : 'w-[72px]')}>
       <div className="mb-2 flex items-center gap-2.5 pl-0.5">
-        <img src="/logo-192.png" width={40} height={40} alt="Lapakasir" className="shrink-0" />
-        {wide && <span className="text-lg font-bold tracking-[-0.02em] text-on-shell">Lapakasir</span>}
+        <img src="/logo-192.png" width={40} height={40} alt="Kasiramah" className="shrink-0" />
+        {wide && <span className="text-lg font-bold tracking-[-0.02em] text-on-shell">Kasiramah</span>}
       </div>
       {groups.map((g, i) => (
         <Fragment key={i}>

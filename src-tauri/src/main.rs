@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-  lapakasir_lib::run();
+  kasiramah_lib::run();
 }

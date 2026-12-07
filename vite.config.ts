@@ -17,7 +17,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['logo-64.png', 'apple-touch-icon.png'],
       // The full-size source logo is not needed offline; the resized icons are.
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['**/Lapakasir Logo.png'], maximumFileSizeToCacheInBytes: 5_000_000 },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'], globIgnores: ['**/logo.png'], maximumFileSizeToCacheInBytes: 5_000_000 },
       manifest: {
         name: APP_NAME,
         short_name: APP_NAME,

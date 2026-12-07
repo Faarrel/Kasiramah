@@ -1,6 +1,6 @@
 import { APP_NAME } from '../../config';
 
-/** App mark (resized from public/Lapakasir Logo.png, like the favicon and PWA icons) plus the wordmark. */
+/** App mark (resized from public/logo.png, like the favicon and PWA icons) plus the wordmark. */
 export function Logo({ dark }: { dark?: boolean }) {
   return (
     <div className="flex shrink-0 items-center gap-2">

@@ -46,6 +46,12 @@ const DATA: Record<Exclude<BusinessType, 'custom'>, { unit: string; rows: Row[] 
   ] },
 };
 
+// Stock photo from public/demo; the SPA fallback answers missing files with HTML, hence the type check.
+const photoOf = (name: string): Promise<Blob | undefined> =>
+  fetch(`${import.meta.env.BASE_URL}demo/${name.toLowerCase().replace(' per kg', '').replace(/[^a-z0-9]+/g, '-')}.webp`)
+    .then((r) => (r.ok && r.headers.get('content-type')?.startsWith('image/') ? r.blob() : undefined))
+    .catch(() => undefined);
+
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
 function line(p: Product, qty: number): OrderLine {
@@ -62,6 +68,8 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
     favorite: false, active: true, trackStock: false, stock: 0, minStock: 0, allowDecimal: false,
     optionGroups: type === 'cafe' && cat === 'Kopi' ? kopiOptions() : [], ...extra,
   }));
+  // Fetched before the transaction: an await on fetch inside it would close it.
+  await Promise.all(products.map(async (p) => { const photo = await photoOf(p.name); if (photo) p.photo = photo; }));
   const cashierId = uid();
   const customers: Customer[] = [
     ['Budi Santoso', '081234567801'], ['Siti Rahma', '081234567802'], ['Andi Wijaya', '081234567803'], ['Dewi Lestari', '081234567804'], ['Rina Kurnia', '081234567805'],

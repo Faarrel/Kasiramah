@@ -1,0 +1,42 @@
+# Foto demo
+
+Foto produk demo dari [Unsplash](https://unsplash.com), dipakai dengan [Unsplash License](https://unsplash.com/license).
+
+- `espresso.webp`: https://unsplash.com/photos/cup-of-coffee-on-top-of-saucer-maO-qIKLqi8
+- `americano.webp`: https://unsplash.com/photos/white-ceramic-mug-filled-with-coffee-nBJHO6wmRWw
+- `kopi-susu-gula-aren.webp`: https://unsplash.com/photos/pouring-cream-into-iced-coffee-F0Wd4djYvSA
+- `cappuccino.webp`: https://unsplash.com/photos/shallow-focus-photography-of-coffee-late-in-mug-on-table-zUNs99PGDg0
+- `caffe-latte.webp`: https://unsplash.com/photos/aerial-photography-of-cafe-latte-on-table-ikU3J1nr52w
+- `matcha-latte.webp`: https://unsplash.com/photos/white-ceramic-teacup-filled-of-matcha-tea-Z-hvocTfR_s
+- `coklat-dingin.webp`: https://unsplash.com/photos/full-filled-cream-glass-on-table-7TeR1A1MUpM
+- `teh-tarik.webp`: https://unsplash.com/photos/a-glass-of-iced-coffee-sitting-on-top-of-a-wooden-table-hVdjWnnSfoc
+- `nasi-goreng-spesial.webp`: https://unsplash.com/photos/a-plate-of-rice-with-shrimp-and-vegetables-o6Oq7rBMqVc
+- `mie-goreng-ayam.webp`: https://unsplash.com/photos/a-white-plate-topped-with-noodles-and-veggies-qpikY2wPP-g
+- `ayam-bakar-madu.webp`: https://unsplash.com/photos/grilled-chicken-with-vegetables-and-flatbread-on-a-plate-Xfq9nVqVl7Y
+- `spaghetti-carbonara.webp`: https://unsplash.com/photos/a-white-plate-topped-with-pasta-and-bacon-y8IK2-Ios5A
+- `kentang-goreng.webp`: https://unsplash.com/photos/a-basket-of-french-fries-sitting-on-top-of-a-wooden-table-ChXHveqrb28
+- `roti-bakar-coklat-keju.webp`: https://unsplash.com/photos/two-pieces-of-bread-with-chocolate-spread-on-them-yJDzNQcCTAY
+- `pisang-goreng.webp`: https://unsplash.com/photos/fried-bananas-sprinkled-with-brown-sugar-on-a-plate-4oGKCdrBDzE
+- `tiramisu.webp`: https://unsplash.com/photos/a-delicious-tiramisu-dessert-in-a-glass-dish-v5m_Dm7BQ_c
+- `brownies-es-krim.webp`: https://unsplash.com/photos/chocolate-cake-with-white-ice-cream-on-white-ceramic-plate-Wq0tcKzIa0M
+- `nasi-putih.webp`: https://unsplash.com/photos/rice-in-bowl-xmuIgjuQG0M
+- `telur-dadar.webp`: https://unsplash.com/photos/omelette-on-black-plate-6rtm6a_aVyE
+- `ayam-goreng.webp`: https://unsplash.com/photos/crispy-fried-chicken-and-dinner-rolls-on-a-plate-Sj6oEgQGZBY
+- `tempe-goreng.webp`: https://unsplash.com/photos/a-close-up-of-food-on-a-plate-on-a-table-fITDc2L_3nA
+- `mie-instan-rebus.webp`: https://unsplash.com/photos/ramen-bowl-with-egg-and-chili-RwAXb8Hv_sU
+- `es-teh.webp`: https://unsplash.com/photos/clear-drinking-glass-with-tea-kbch-i63YTg
+- `kopi-hitam.webp`: https://unsplash.com/photos/white-ceramic-teacup-on-saucer-JJeb7OHQ7a8
+- `air-mineral.webp`: https://unsplash.com/photos/clear-plastic-bottle-on-white-table-edBR3b2JAuA
+- `air-mineral-600ml.webp`: https://unsplash.com/photos/a-plastic-water-bottle-sits-on-a-wet-surface-Ut81Ec_dCjY
+- `mie-instan.webp`: https://unsplash.com/photos/instant-noodle-packages-on-grocery-shelves-ZDPEItfYyP4
+- `kopi-sachet.webp`: https://unsplash.com/photos/coffee-beans-and-ground-coffee-breakfast-LMzwJDu6hTE
+- `sabun-mandi.webp`: https://unsplash.com/photos/assortment-of-natural-handmade-soap-bars-in-various-colors-lcPRIn9Bq2Y
+- `minyak-goreng-1l.webp`: https://unsplash.com/photos/clear-glass-cruet-bottle-uOBApnN_K7w
+- `gula-pasir.webp`: https://unsplash.com/photos/a-spoon-filled-with-sugar-on-top-of-a-table-_d4HkdoGEng
+- `telur.webp`: https://unsplash.com/photos/brown-chicken-eggs-in-carton-leOh1CzRZVQ
+- `beras.webp`: https://unsplash.com/photos/raw-white-rice-grains-background--LdilhDx3sk
+- `potong-rambut.webp`: https://unsplash.com/photos/a-man-cutting-another-mans-hair-with-a-pair-of-scissors-tgPrIYnW3g4
+- `cukur-jenggot.webp`: https://unsplash.com/photos/barber-trimming-hair-with-straight-razor-1Pmp9uxK8X8
+- `cuci-rambut.webp`: https://unsplash.com/photos/a-man-getting-his-hair-washed-in-a-salon-po3kb8d1vts
+- `creambath.webp`: https://unsplash.com/photos/a-woman-getting-her-hair-done-in-a-salon-PnDr2j28gXA
+- `hair-tonic.webp`: https://unsplash.com/photos/a-bottle-of-liquid-with-a-dropper-on-a-yellow-background-GjJZ5HBl2qQ

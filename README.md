@@ -170,7 +170,7 @@ Workflow [`.github/workflows/build-apps.yml`](.github/workflows/build-apps.yml) 
 
 1. Buka tab **Actions**, pilih run terakhir yang berhasil.
 2. Di bagian **Artifacts**, unduh:
-   - `lapakasir-windows` berisi installer `.exe` (NSIS) dan `.msi`.
+   - `lapakasir-windows` berisi installer `.exe` (NSIS), `.msi`, dan `Lapakasir-portable.exe` yang langsung jalan tanpa instalasi. Versi portable butuh WebView2, yang sudah ada di Windows 11 dan Windows 10 yang ter-update; datanya tetap tersimpan di PC tempat ia dijalankan, jadi pindahkan dengan Export/Import Backup.
    - `lapakasir-android` berisi `Lapakasir.apk` (untuk HP/tablet ARM, yaitu hampir semua perangkat Android).
 3. Untuk APK: salin ke HP, buka, lalu izinkan "Instal aplikasi tak dikenal".
 

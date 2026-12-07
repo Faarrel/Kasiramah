@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, ScanBarcode, Search, UtensilsCrossed } from 'lucide-react';
+import { Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { IconButton } from '../../components/ui/IconButton';
@@ -11,7 +11,6 @@ import { useModule, useTerms } from '../../hooks/useSettings';
 import { productQty, useCart } from '../../store/cart';
 import { useCan } from '../../store/session';
 import type { LineOption, Product } from '../../types';
-import { BarcodeScanDialog, canScanCamera } from './BarcodeScanDialog';
 import { DEFAULT_FILTER, FilterPopover, type MenuFilter } from './FilterPopover';
 import { MenuCard } from './MenuCard';
 import { OptionDialog } from './OptionDialog';
@@ -26,7 +25,6 @@ export function MenuSection() {
   const [filter, setFilter] = useState<MenuFilter>(DEFAULT_FILTER);
   const [optFor, setOptFor] = useState<Product>();
   const [quick, setQuick] = useState(false);
-  const [scan, setScan] = useState(false);
   const stockOn = useModule('stock'), optionsOn = useModule('options'), barcodeOn = useModule('barcode'), decimalOn = useModule('weight');
   const canQuick = useCan('quickAddProduct'), canFav = useCan('toggleFavorite');
   const lines = useCart((s) => s.lines);
@@ -66,32 +64,31 @@ export function MenuSection() {
   const tabs = [{ key: 'all', label: 'Semua', count: products?.length ?? 0 }, ...(cats ?? []).map((c) => ({ key: c.id, label: c.name, count: products?.filter((p) => p.categoryId === c.id).length ?? 0 }))];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col px-4 pt-4 md:px-6 md:pt-5">
-      <div className="flex min-h-12 flex-wrap items-center gap-2 max-md:min-h-0">
-        <h2 className="mr-1 text-lg font-bold max-md:sr-only short:sr-only">{t.pick}</h2>
-        <PillTabs label="Kategori" items={tabs} value={cat} onChange={setCat} className="min-w-0 flex-1 basis-60" />
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center gap-2">
+        <h2 className="sr-only">{t.pick}</h2>
+        <PillTabs label="Kategori" items={tabs} value={cat} onChange={setCat} className="min-w-0 flex-1" />
       </div>
-      <div className="mt-2 flex items-center gap-2">
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-pill bg-white px-4">
+      <div className="mt-3 flex items-center gap-2">
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-pill border border-line bg-white px-4">
           <Search size={16} strokeWidth={1.75} className="shrink-0 text-ink-500" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { onCode(q); e.currentTarget.select(); } }}
             placeholder={t.search(barcodeOn)} aria-label={t.search(barcodeOn)} className="h-full min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-ink-500" />
         </label>
         <FilterPopover value={filter} onChange={setFilter} stockOn={stockOn} />
         {canQuick && <IconButton label={`Tambah ${t.lower} cepat`} tone="white" onClick={() => setQuick(true)}><Plus size={18} strokeWidth={1.75} /></IconButton>}
-        {barcodeOn && <IconButton label="Scan barcode dengan kamera" tone="black" onClick={() => (canScanCamera() ? setScan(true) : toast('Scan kamera tidak didukung browser ini. Scanner USB/Bluetooth tetap bisa dipakai di kolom cari.', 'error'))}><ScanBarcode size={18} strokeWidth={1.75} /></IconButton>}
       </div>
-      <div className="@container scroll-thin -mr-2 mt-3 max-md:mt-2 min-h-0 flex-1 overflow-y-auto pr-2 pb-20 md:pb-3">
+      <div className="@container scroll-thin fade-bottom -mr-2 mt-3 min-h-0 flex-1 overflow-y-auto pr-2 pb-24 md:pb-12">
         {!list ? (
-          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @md:gap-3 @2xl:grid-cols-3 @5xl:grid-cols-4">{Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-[108px]" />)}</div>
+          <div className="grid grid-cols-2 gap-3 @lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">{Array.from({ length: 9 }, (_, i) => <Skeleton key={i} className="h-52" />)}</div>
         ) : !list.length ? (
           <EmptyState icon={<UtensilsCrossed size={22} />} title={t.notFound} text={products?.length ? 'Coba kata kunci atau filter lain.' : `Belum ada ${t.lower}. Tambahkan di halaman ${t.item}.`} />
         ) : (
-          <div className="grid grid-cols-1 gap-2 @md:grid-cols-2 @md:gap-3 @2xl:grid-cols-3 @5xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 @lg:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]">
             {list.map((p) => (
               <MenuCard key={p.id} product={p} categoryName={cats?.find((c) => c.id === p.categoryId)?.name ?? ''} qty={productQty(lines, p.id)} optionLabel={t.option}
                 stockOn={stockOn} optionsOn={optionsOn} decimalOn={decimalOn} canFavorite={canFav}
-                onAdd={() => add(p)} onSetQty={(v) => cart().setProductQty(p.id, v)} onRemove={() => cart().removeProduct(p.id)}
+                onAdd={() => add(p)} onSetQty={(v) => cart().setProductQty(p.id, v)}
                 onToggleFavorite={() => db.products.update(p.id, { favorite: !p.favorite })} />
             ))}
           </div>
@@ -99,7 +96,6 @@ export function MenuSection() {
       </div>
       <OptionDialog product={optFor} onClose={() => setOptFor(undefined)} onConfirm={(opts: LineOption[], qty) => { cart().add(optFor!, opts, qty); setOptFor(undefined); }} />
       <QuickAddDialog open={quick} onOpenChange={setQuick} onCreated={(p) => cart().add(p)} />
-      <BarcodeScanDialog open={scan} onOpenChange={setScan} onCode={onCode} />
     </div>
   );
 }

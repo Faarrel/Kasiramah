@@ -12,7 +12,7 @@ import { StatCard } from './StatCard';
 import type { ReportData } from './useReportData';
 
 const Box = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="rounded-card bg-white p-4"><h2 className="mb-3 text-sm font-bold">{title}</h2>{children}</section>
+  <section className="rounded-card border border-line bg-white p-4"><h2 className="mb-3 text-sm font-bold">{title}</h2>{children}</section>
 );
 
 export function summaryOf(d: ReportData) {

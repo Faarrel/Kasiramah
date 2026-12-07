@@ -1,9 +1,8 @@
 import { startOfDay } from 'date-fns';
 import { computeTotals } from '../../services/money';
 import { isModuleOn } from '../../services/modules';
-import { pointsEarned } from '../../services/loyalty';
 import type { AppliedPayment as AppPayment } from '../../services/money';
-import type { AppSettings, Order, OrderLine, PointsRow, StockMovement } from '../../types';
+import type { AppSettings, Order, OrderLine, StockMovement } from '../../types';
 import { uid, orderId } from '../../lib/id';
 import { db } from '../schema';
 
@@ -48,11 +47,11 @@ export async function saveOpenBill(d: OrderDraft, s: AppSettings): Promise<Order
   });
 }
 
-export interface PayInput { payments: AppPayment[]; redeemPoints: number }
+export interface PayInput { payments: AppPayment[] }
 
-/** Pays an order. Order, stock, points, voucher and shift change in one transaction. */
+/** Pays an order. Order, stock, voucher and shift change in one transaction. */
 export async function payOrder(d: OrderDraft, s: AppSettings, input: PayInput): Promise<Order> {
-  return db.transaction('rw', [db.orders, db.products, db.stockMovements, db.points, db.vouchers, db.shifts], async () => {
+  return db.transaction('rw', [db.orders, db.products, db.stockMovements, db.vouchers, db.shifts], async () => {
     const now = new Date().toISOString();
     const existing = await db.orders.get(d.id);
     if (existing?.paymentStatus === 'paid') throw new Error('Pesanan ini sudah dibayar.');
@@ -67,14 +66,6 @@ export async function payOrder(d: OrderDraft, s: AppSettings, input: PayInput): 
     };
     await db.orders.put(order);
     await applyStock(order.lines, -1, 'sale', order.cashierId, `#${order.id}`, isModuleOn(s, 'stock'));
-    if (order.customerId && isModuleOn(s, 'members')) {
-      const rows: PointsRow[] = [];
-      if (input.redeemPoints > 0) rows.push({ id: uid(), customerId: order.customerId, delta: -input.redeemPoints, reason: 'redeem', orderId: order.id, createdAt: now });
-      const earnBase = order.total - order.payments.filter((p) => p.method === 'points').reduce((a, p) => a + p.amount, 0);
-      const earn = pointsEarned(earnBase, s.loyalty.spendPerPoint);
-      if (earn > 0) rows.push({ id: uid(), customerId: order.customerId, delta: earn, reason: 'earn', orderId: order.id, createdAt: now });
-      await db.points.bulkAdd(rows);
-    }
     for (const { code } of order.discounts ?? []) {
       const v = code && await db.vouchers.where('code').equals(code).first();
       if (v) await db.vouchers.update(v.id, { usedCount: v.usedCount + 1 });
@@ -98,14 +89,11 @@ async function applyStock(lines: OrderLine[], sign: 1 | -1, type: StockMovement[
 }
 
 export async function cancelOrder(o: Order, reason: string, userId: string, s: AppSettings) {
-  await db.transaction('rw', [db.orders, db.products, db.stockMovements, db.points], async () => {
+  await db.transaction('rw', [db.orders, db.products, db.stockMovements], async () => {
     const now = new Date().toISOString();
     await db.orders.update(o.id, { status: 'canceled', cancelReason: reason, updatedAt: now });
     if (o.paymentStatus !== 'paid' || o.status === 'canceled') return;
     await applyStock(o.lines, 1, 'cancel', userId, `Batal #${o.id}`, isModuleOn(s, 'stock'));
-    const pts = await db.points.where('orderId').equals(o.id).toArray();
-    const net = pts.reduce((a, r) => a + r.delta, 0);
-    if (net && o.customerId) await db.points.add({ id: uid(), customerId: o.customerId, delta: -net, reason: 'adjust', orderId: o.id, createdAt: now });
   });
 }
 

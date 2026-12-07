@@ -3,13 +3,13 @@ import { cx } from './cx';
 
 type Tone = 'glass' | 'white' | 'dark' | 'accent' | 'black' | 'gray' | 'remove';
 const T: Record<Tone, string> = {
-  glass: 'bg-glass text-ink-900',
-  white: 'bg-white text-ink-900',
+  glass: 'border border-line bg-white text-ink-900',
+  white: 'border border-line bg-white text-ink-900',
   dark: 'bg-ink-800 text-on-shell',
   black: 'bg-ink-900 text-white',
-  accent: 'bg-accent-500 text-accent-700',
+  accent: 'bg-accent-500 text-on-accent',
   gray: 'bg-gray-100 text-ink-900',
-  remove: 'bg-white text-ink-900 border border-gray-200',
+  remove: 'bg-white text-ink-900 border border-line',
 };
 
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { label: string; tone?: Tone; size?: number; children: ReactNode }

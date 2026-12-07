@@ -11,11 +11,11 @@ export function Drawer({ open, onOpenChange, title, subtitle, children, footer }
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
         <D.Overlay className="anim-fade-in fixed inset-0 z-40 bg-shell-base/50" />
-        <D.Content className="anim-drawer-in fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-accent-500 shadow-pop outline-none md:w-[440px] md:rounded-l-panel">
+        <D.Content className="anim-drawer-in fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-gray-100 outline-none md:w-[440px] md:rounded-l-panel">
           <div className="flex items-start gap-3 p-5 pb-3">
             <div className="min-w-0 flex-1">
-              <D.Title className="text-lg font-bold">{title}</D.Title>
-              <D.Description className="text-xs font-medium text-ink-600">{subtitle ?? ''}</D.Description>
+              <D.Title className="text-lg font-semibold">{title}</D.Title>
+              <D.Description className="text-xs font-medium text-ink-500">{subtitle ?? ''}</D.Description>
             </div>
             <D.Close asChild><IconButton label="Tutup" tone="white" size={36}><X size={16} strokeWidth={1.75} /></IconButton></D.Close>
           </div>

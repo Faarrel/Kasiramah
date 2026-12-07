@@ -1,7 +1,6 @@
 import { subDays, subMinutes } from 'date-fns';
 import { uid, orderId } from '../lib/id';
 import { enabledTypes } from '../services/modules';
-import { pointsEarned } from '../services/loyalty';
 import type { AppSettings, CashNote, BusinessType, Category, Customer, OptionGroup, Order, OrderLine, Product } from '../types';
 import { withTotals } from './repositories/orders';
 import { db } from './schema';
@@ -66,7 +65,7 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
   const cashierId = uid();
   const customers: Customer[] = [
     ['Budi Santoso', '081234567801'], ['Siti Rahma', '081234567802'], ['Andi Wijaya', '081234567803'], ['Dewi Lestari', '081234567804'], ['Rina Kurnia', '081234567805'],
-  ].map(([name, phone]) => ({ id: uid(), name, phone, isMember: true }));
+  ].map(([name, phone]) => ({ id: uid(), name, phone }));
   const staff = type === 'jasa' ? ['Dimas', 'Raka', 'Bayu'].map((name) => ({ id: uid(), name, active: true })) : [];
   const tables = type === 'cafe' ? [...Array.from({ length: 10 }, (_, i) => ({ id: uid(), name: `Meja ${i + 1}`, area: 'Indoor', seats: 4 })), ...Array.from({ length: 4 }, (_, i) => ({ id: uid(), name: `Teras ${i + 1}`, area: 'Outdoor', seats: 2 }))] : [];
 
@@ -106,10 +105,6 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
   // Queue numbers restart every day.
   const perDay = new Map<string, number>();
   for (const o of orders) { const d = new Date(o.createdAt).toDateString(); perDay.set(d, (perDay.get(d) ?? 0) + 1); o.queueNo = perDay.get(d)!; }
-  const points = customers.flatMap((c) => {
-    const earned = orders.filter((o) => o.customerName === c.name && o.paymentStatus === 'paid').reduce((a, o) => a + pointsEarned(o.total, s.loyalty.spendPerPoint), 0) + 25;
-    return [{ id: uid(), customerId: c.id, delta: earned, reason: 'earn' as const, createdAt: subDays(now, 10).toISOString() }];
-  });
   const day = (n: number) => subDays(now, n).toISOString();
   const notes = [
     { type: 'out', category: 'Bahan Baku', amount: 350000, note: 'Belanja pasar', date: day(3) },
@@ -126,10 +121,9 @@ export async function seedDemo(type: BusinessType, s: AppSettings, ownerId: stri
     await db.staff.bulkAdd(staff);
     await db.diningTables.bulkAdd(tables);
     await db.orders.bulkAdd(orders);
-    await db.points.bulkAdd(points);
     await db.cashNotes.bulkAdd(notes);
     await db.discounts.bulkAdd([
-      { id: uid(), name: 'Member 10%', type: 'percent', value: 10, active: true },
+      { id: uid(), name: 'Promo 10%', type: 'percent', value: 10, active: true },
       { id: uid(), name: 'Promo Rp5.000', type: 'amount', value: 5000, active: true },
     ]);
     await db.vouchers.add({ id: uid(), code: 'HEMAT10', type: 'percent', value: 10, minPurchase: 50000, usedCount: 0, active: true });

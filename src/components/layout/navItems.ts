@@ -4,14 +4,19 @@ import type { Terms } from '../../services/terms';
 
 export interface NavItem { to: string; label: string; icon: LucideIcon }
 
-export function navItems(m: Modules | undefined, t: Terms): NavItem[] {
+/** Sidebar groups, split by dividers: selling first, then managing. */
+export function navGroups(m: Modules | undefined, t: Terms): NavItem[][] {
   return [
-    { to: '/kasir', label: 'Kasir', icon: LayoutGrid },
-    ...(m?.openBill || m?.kitchen ? [{ to: '/pesanan', label: 'Pesanan', icon: ClipboardList }] : []),
-    { to: '/produk', label: t.item, icon: Package },
-    { to: '/pelanggan', label: 'Pelanggan', icon: Users },
-    { to: '/laporan', label: 'Laporan', icon: BarChart3 },
-    { to: '/', label: 'Beranda', icon: Home },
+    [
+      { to: '/', label: 'Beranda', icon: Home },
+      { to: '/kasir', label: 'Kasir', icon: LayoutGrid },
+      ...(m?.openBill || m?.kitchen ? [{ to: '/pesanan', label: 'Pesanan', icon: ClipboardList }] : []),
+    ],
+    [
+      { to: '/produk', label: t.item, icon: Package },
+      { to: '/pelanggan', label: 'Pelanggan', icon: Users },
+      { to: '/laporan', label: 'Laporan', icon: BarChart3 },
+    ],
   ];
 }
 

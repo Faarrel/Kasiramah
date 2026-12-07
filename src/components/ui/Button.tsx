@@ -3,12 +3,13 @@ import { cx } from './cx';
 
 type Variant = 'primary' | 'white' | 'outline' | 'glass' | 'accent' | 'danger' | 'ghost';
 const V: Record<Variant, string> = {
-  primary: 'bg-ink-900 text-white h-12 rounded-input px-5',
-  white: 'bg-white text-ink-900 h-12 rounded-input px-5',
-  accent: 'bg-accent-500 text-ink-900 h-12 rounded-input px-5',
-  danger: 'bg-danger-400 text-ink-900 h-12 rounded-input px-5',
-  outline: 'border border-ink-900 bg-transparent text-ink-900 h-9 rounded-pill px-3 text-xs',
-  glass: 'bg-glass text-ink-900 h-10 rounded-pill px-4 text-sm',
+  // design.md 7.9: primary is a brand-blue pill; secondary actions are white outline pills.
+  primary: 'bg-accent-500 text-on-accent hover:bg-accent-400 h-12 rounded-pill px-6 disabled:bg-gray-200 disabled:text-ink-400 disabled:opacity-100',
+  white: 'border border-line bg-white text-ink-900 h-12 rounded-pill px-5',
+  accent: 'bg-accent-500 text-on-accent hover:bg-accent-400 h-12 rounded-pill px-5',
+  danger: 'bg-danger-400 text-on-accent h-12 rounded-pill px-5',
+  outline: 'border border-line bg-white text-ink-900 h-9 rounded-pill px-3 text-xs',
+  glass: 'border border-line bg-white text-ink-900 h-10 rounded-pill px-4 text-sm',
   ghost: 'bg-transparent text-ink-900 h-10 rounded-pill px-3 text-sm underline-offset-2',
 };
 

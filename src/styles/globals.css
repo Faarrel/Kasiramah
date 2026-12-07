@@ -1,83 +1,82 @@
 @import 'tailwindcss';
-@import '@fontsource/plus-jakarta-sans/400.css';
-@import '@fontsource/plus-jakarta-sans/500.css';
-@import '@fontsource/plus-jakarta-sans/600.css';
-@import '@fontsource/plus-jakarta-sans/700.css';
-@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/geist/400.css';
+@import '@fontsource/geist/500.css';
+@import '@fontsource/geist/600.css';
+@import '@fontsource/geist/700.css';
 
-/* design.md section 4 tokens. Tailwind exposes each as a utility and as a CSS variable. */
+/* design.md section 3 tokens. Old token names are kept and pointed at the new palette so every screen follows. */
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
-  --color-page-from: #0b1713;
-  --color-page-to: #12221c;
-  --color-shell-base: #0b1713;
-  --color-shell-stripe: #12221c;
-  --color-main-from: #f4f8f5;
-  --color-main-to: #e2ede6;
-  --color-accent-300: #d1fae5;
-  --color-accent-400: #a7f3d0;
-  --color-accent-500: #6ee7b7;
-  --color-accent-700: #047857;
-  --color-ink-900: #10201b;
-  --color-ink-800: #1f332c;
-  --color-ink-600: #45574f;
-  --color-ink-500: #5a6b63;
-  --color-ink-400: #9dada5;
+  --color-page: #ededed;
+  --color-shell-base: #101010;
+  --color-side-icon: #8d8d8d;
+  /* Brand blue sampled from the logo (#0050f3 blue, #002274 navy, #0f88fa light blue). */
+  --color-accent-300: #e5edff; /* soft tint: hover, selected */
+  --color-accent-400: #0042c9; /* hover on primary, stepper plus */
+  --color-accent-500: #0050f3; /* primary, active */
+  --color-accent-700: #002274; /* text on the tint */
+  --color-on-accent: #ffffff; /* text on accent-400/500; never flips */
+  --color-ink-900: #111111;
+  --color-ink-800: #1c1c1c; /* controls on the black shell */
+  --color-ink-600: #3a3a3a;
+  --color-ink-500: #6f6f6f;
+  --color-ink-400: #9a9a9a;
   --color-white: #ffffff;
-  --color-gray-100: #eef3f0;
-  --color-gray-200: #e0e8e3;
-  /* Edges of fields and switches: must stay visible on white and on the main surface. */
-  --color-line: #a7b7ae;
-  --color-info-100: #dbeafe;
-  --color-info-300: #93c5fd;
-  --color-highlight-400: #fbbf24;
-  --color-danger-400: #f87171;
-  --color-gray-chip: #e8eeea;
-  --color-glass: rgba(255, 255, 255, 0.45);
-  --color-on-shell: #ffffff; /* text on the dark shell; never flips */
+  --color-gray-100: #f5f5f5; /* side panel */
+  --color-gray-200: #e6e6e6;
+  --color-media: #efefef; /* image tiles, neutral badges */
+  --color-line: #e6e6e6;
+  --color-info-100: #efefef;
+  --color-info-300: #e6e6e6;
+  --color-highlight-400: #0f88fa;
+  --color-danger-400: #e11d48;
+  --color-danger-50: #ffe4e9;
+  --color-gray-chip: #efefef;
+  --color-glass: #ffffff;
+  --color-on-shell: #ffffff; /* text on the black shell; never flips */
 
-  --radius-shell: 40px;
-  --radius-panel: 28px;
-  --radius-card: 16px;
-  --radius-thumb: 12px;
-  --radius-input: 14px;
+  --radius-shell: 24px;
+  --radius-panel: 20px;
+  --radius-card: 14px;
+  --radius-thumb: 10px;
+  --radius-input: 12px;
   --radius-pill: 999px;
 
-  --shadow-card: 0 2px 8px rgba(20, 20, 20, 0.06);
-  --shadow-pop: 0 8px 24px rgba(20, 20, 20, 0.12);
+  --shadow-card: none;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.1);
 
-  /* md starts at 560px so landscape phones get the side-by-side layout; portrait phones are gated anyway. */
+  /* md starts at 560px so landscape phones get the side-by-side layout. */
   --breakpoint-md: 35rem;
 
-  --font-sans: 'Plus Jakarta Sans', Manrope, Inter, system-ui, sans-serif;
+  --font-sans: 'Geist', 'Inter Tight', Inter, system-ui, sans-serif;
   --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Dark mode: flip surfaces and text. Shell, ink-800 and on-shell stay as they are, since the shell is dark in both modes. */
+/* Dark mode is not in design.md: same layout, neutral dark surfaces, a lighter blue that still keeps white text readable. */
 .dark {
   color-scheme: dark;
-  --color-main-from: #121d19;
-  --color-main-to: #0d1612;
-  --color-accent-300: #173d30;
-  --color-accent-400: #1c5541;
-  --color-accent-500: #1f7a5a;
-  --color-accent-700: #a7f3d0;
-  --color-ink-900: #e8f1ec;
-  --color-ink-600: #b4c3bc;
-  --color-ink-500: #8a9b93;
-  --color-ink-400: #5d6e66;
-  --color-white: #17231f;
-  --color-gray-100: #1f2d28;
-  --color-gray-200: #2a3a34;
-  --color-line: #4a5e56;
-  --color-gray-chip: #26352f;
-  --color-info-100: #1c3350;
-  --color-info-300: #2c5d8f;
-  --color-highlight-400: #8f6510;
-  --color-danger-400: #a8423f;
-  --color-glass: rgba(255, 255, 255, 0.07);
+  --color-page: #000000;
+  --color-accent-300: #0d1f4d;
+  --color-accent-400: #1f5ae8;
+  --color-accent-500: #2f6bff;
+  --color-accent-700: #c7d7ff;
+  --color-ink-900: #f2f2f2;
+  --color-ink-600: #c8c8c8;
+  --color-ink-500: #a0a0a0;
+  --color-ink-400: #6f6f6f;
+  --color-white: #181818;
+  --color-gray-100: #202020;
+  --color-gray-200: #2e2e2e;
+  --color-media: #262626;
+  --color-line: #2e2e2e;
+  --color-info-100: #262626;
+  --color-info-300: #2e2e2e;
+  --color-highlight-400: #1f7fe0;
+  --color-danger-50: #3b1219;
+  --color-gray-chip: #262626;
+  --color-glass: #181818;
 }
 
 /* Short screens (landscape phones): tighter layout. */
@@ -88,46 +87,36 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   color: var(--color-ink-900);
-  background: linear-gradient(135deg, var(--color-page-from), var(--color-page-to));
+  background: var(--color-page);
   -webkit-tap-highlight-color: transparent;
 }
 .tnum, input, .money { font-variant-numeric: tabular-nums; }
 
-.shell { background: repeating-linear-gradient(135deg, var(--color-shell-base) 0 2px, var(--color-shell-stripe) 2px 4px); }
-.main-surf { background: linear-gradient(135deg, var(--color-main-from) 0%, var(--color-main-to) 100%); }
+.shell { background: var(--color-shell-base); }
+.main-surf { background: var(--color-white); }
 
-/* Focus: a soft accent glow that fades in, instead of a hard outline.
-   The transparent outline still shows in Windows high-contrast mode, which drops box-shadow. */
-:root { --glow: color-mix(in srgb, var(--color-accent-500) 45%, transparent); }
-:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 1.5px var(--color-accent-700), 0 0 0 5px var(--glow); }
-input, select, textarea, button[role='combobox'], label:has(> input[type='search']) { transition: box-shadow 200ms var(--ease-soft); }
-/* Form fields sit in scroll containers that clip anything outside, so they glow inward. */
+/* Focus ring (design.md 3.4). Fields sit in scroll areas that clip, so they show it as a dark border instead. */
+:focus-visible { outline: 2px solid var(--color-ink-900); outline-offset: 2px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button[role='combobox']:focus-visible,
-label:has(> input[type='search']:focus-visible) { box-shadow: inset 0 0 0 1.5px var(--color-accent-700), inset 0 0 12px var(--glow); }
-/* Search pills: glow on the whole pill, not the bare input inside it. */
+label:has(> input[type='search']:focus-visible) { outline: none; border-color: var(--color-ink-900); box-shadow: inset 0 0 0 1px var(--color-ink-900); }
 label > input[type='search']:focus-visible { box-shadow: none; }
-/* Menu and list options show focus with their highlight background instead. */
-[role='option']:focus-visible, [role='menuitem']:focus-visible { box-shadow: none; }
+[role='option']:focus-visible, [role='menuitem']:focus-visible { outline: none; }
 
-/* Thin black scrollbars on scrolling regions only (design.md 8.10) */
-.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-ink-900) transparent; }
+/* Thin scrollbars on scrolling regions only (design.md 6.2) */
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--color-gray-200) transparent; }
 .scroll-thin::-webkit-scrollbar { width: 4px; height: 4px; }
-.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-ink-900); border-radius: 999px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: var(--color-gray-200); border-radius: 999px; }
+/* Card grid: the last 64px fade out so the next row reads as cut off (design.md 7.3). */
+.fade-bottom { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 64px), transparent); }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
-/* Menu card notch: mask the background layer only (design.md 9.2) */
-.menu-card__bg {
-  position: absolute; inset: 0; background: var(--color-white); border-radius: var(--radius-card);
-  -webkit-mask: radial-gradient(circle 22px at calc(100% - 18px) calc(100% - 18px), transparent 98%, #000);
-          mask: radial-gradient(circle 22px at calc(100% - 18px) calc(100% - 18px), transparent 98%, #000);
-}
-
 .press { transition: transform 150ms var(--ease-soft), filter 150ms var(--ease-soft), box-shadow 150ms var(--ease-soft); }
-.press:hover:not(:disabled) { filter: brightness(0.94); }
-.press:active:not(:disabled) { transform: scale(0.97); }
-.lift { transition: transform 180ms var(--ease-soft), box-shadow 180ms var(--ease-soft); }
-.lift:hover { transform: translateY(-1px); box-shadow: var(--shadow-card); }
+.press:hover:not(:disabled) { filter: brightness(0.96); }
+.press:active:not(:disabled) { transform: scale(0.98); }
+/* Card hover: the border darkens (design.md 3.4). */
+.lift { transition: border-color 180ms var(--ease-soft); }
+.lift:hover { border-color: color-mix(in srgb, var(--color-ink-900) 20%, transparent); }
 
 @keyframes toast-in { from { opacity: 0; transform: translateY(-24px) scale(0.92); } to { opacity: 1; transform: none; } }
 @keyframes slide-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
@@ -144,7 +133,7 @@ label > input[type='search']:focus-visible { box-shadow: none; }
 .anim-drawer-in { animation: drawer-in 220ms var(--ease-soft); }
 .anim-dialog { animation: sheet-up 220ms var(--ease-soft); }
 @media (min-width: 560px) { .anim-dialog { animation: fade-in 180ms var(--ease-soft); } }
-.skeleton { background: linear-gradient(90deg, var(--color-gray-100) 0, var(--color-white) 50%, var(--color-gray-100) 100%) var(--color-gray-100); background-size: 400px 100%; animation: shimmer 1.2s linear infinite; }
+.skeleton { background: linear-gradient(90deg, var(--color-media) 0, var(--color-white) 50%, var(--color-media) 100%) var(--color-media); background-size: 400px 100%; animation: shimmer 1.2s linear infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -154,5 +143,3 @@ label > input[type='search']:focus-visible { box-shadow: none; }
 body:has(.confirm-dialog) [role='dialog']:not(.confirm-dialog) { visibility: hidden; }
 
 
-/* Compact mode: tighter text on small tablets */
-.compact { font-size: 14px; }

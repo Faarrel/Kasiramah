@@ -1,31 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Plus } from 'lucide-react';
+import { Check, Ticket } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { cx } from '../../components/ui/cx';
-import { Input } from '../../components/ui/Field';
 import { Popover } from '../../components/ui/Popover';
 import { db } from '../../db/schema';
 import { useCart } from '../../store/cart';
 import { computeTotals, discountName, formatRp, lineNet } from '../../services/money';
 import type { Discount, Voucher } from '../../types';
-
-const btn = 'press flex h-9 min-w-0 flex-1 items-center justify-center gap-1 rounded-pill border border-ink-900 px-3 text-xs font-semibold';
-
-export function CookingRequest() {
-  const note = useCart((s) => s.note);
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState('');
-  return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setText(note ?? ''); }}
-      trigger={<button type="button" className={btn}><Plus size={14} className="shrink-0" /><span className="truncate">{note || 'Cooking Request'}</span></button>}>
-      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); useCart.getState().set({ note: text.trim() || undefined }); setOpen(false); }}>
-        <Input autoFocus aria-label="Catatan pesanan" placeholder="Catatan untuk seluruh pesanan" value={text} onChange={(e) => setText(e.target.value)} />
-        <Button type="submit" className="h-10 text-sm">Simpan</Button>
-      </form>
-    </Popover>
-  );
-}
 
 export function VoucherButton() {
   const { discounts = [], lines } = useCart();
@@ -48,7 +30,11 @@ export function VoucherButton() {
   const label = discounts.length === 1 ? discountName(discounts[0]) : discounts.length ? `${discounts.length} potongan` : '';
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setSel(discounts); }} align="end" width={320}
-      trigger={<button type="button" className={btn}><Plus size={14} className="shrink-0" /><span className="truncate">{label || 'Voucher & Diskon'}</span></button>}>
+      trigger={<button type="button" aria-label={label ? `Voucher & Diskon: ${label}` : 'Voucher & Diskon'} className="press flex w-full items-center gap-2 text-left">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-pill bg-ink-900 text-white"><Ticket size={14} strokeWidth={1.75} /></span>
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label || 'Voucher & Diskon'}</span>
+        <span className="flex h-8 shrink-0 items-center rounded-pill bg-accent-500 px-3 text-[13px] font-semibold text-on-accent">{label ? 'Ubah' : 'Pilih'}</span>
+      </button>}>
       <div className="grid gap-4">
         {!options.length && <p className="text-sm font-medium text-ink-500">Belum ada voucher atau diskon aktif. Tambahkan di Pengaturan.</p>}
         {([['Voucher', options.filter((o) => o.d.code)], ['Diskon', options.filter((o) => !o.d.code)]] as const).map(([title, items]) => items.length > 0 && (
@@ -59,7 +45,7 @@ export function VoucherButton() {
                 const on = isOn(d);
                 return (
                   <button key={keyOf(d)} type="button" role="radio" aria-checked={on} disabled={!!why && !on} onClick={() => toggle(d)}
-                    className={cx('press flex h-10 items-center gap-1.5 rounded-pill px-4 text-sm font-semibold disabled:opacity-50', on ? 'bg-ink-900 text-white' : 'bg-gray-100')}>
+                    className={cx('press flex h-10 items-center gap-1.5 rounded-pill px-4 text-sm font-semibold disabled:opacity-50', on ? 'bg-accent-500 text-on-accent' : 'bg-gray-100')}>
                     {on && <Check size={14} />}{d.code ?? d.label ?? discountName(d)}
                     <span className="text-xs opacity-70">{why || (d.type === 'percent' ? `${d.value}%` : formatRp(d.value))}</span>
                   </button>
@@ -69,7 +55,7 @@ export function VoucherButton() {
           </fieldset>
         ))}
         {sel.length > 0 && <div className="rounded-input bg-accent-300 px-3 py-2" aria-live="polite">
-          <div className="mb-2 grid gap-1 border-b border-white/70 pb-2">
+          <div className="mb-2 grid gap-1 border-b border-line pb-2">
             {sel.map((d, i) => <div key={keyOf(d)} className="flex justify-between gap-2 text-xs font-semibold text-ink-600"><span className="truncate">{discountName(d)}</span><span className="tnum">-{formatRp(parts[i])}</span></div>)}
           </div>
           <div className="flex items-center"><span className="text-sm font-semibold">Total potongan</span><span className="tnum ml-auto text-base font-bold">-{formatRp(cut)}</span></div>

@@ -10,7 +10,7 @@ export const payText = (o: Order) => { const l = paymentLabel(o); return l === '
 export function TxCard({ order: o, cashier, staff, onOpen }: { order: Order; cashier?: string; staff?: string; onOpen: () => void }) {
   const pcs = o.lines.reduce((a, l) => a + l.quantity, 0);
   return (
-    <button type="button" onClick={onOpen} className="lift w-full rounded-card bg-white p-3 text-left">
+    <button type="button" onClick={onOpen} className="lift w-full rounded-card border border-line bg-white p-3 text-left">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-accent-300 text-accent-700"><ReceiptText size={18} /></span>
         <span className="min-w-0 flex-1">

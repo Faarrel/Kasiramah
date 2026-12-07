@@ -38,7 +38,7 @@ function NoteForm({ note, onClose }: { note?: CashNote | 'new'; onClose: () => v
     <Dialog open onOpenChange={(o) => !o && onClose()} title={note === 'new' ? 'Tambah Catatan' : 'Ubah Catatan'} width={460} footer={<Button block disabled={n.amount <= 0} onClick={save}>Simpan</Button>}>
       <div className="grid gap-3">
         <div role="radiogroup" className="flex gap-1 rounded-pill bg-gray-100 p-1">
-          {([['in', 'Pemasukan'], ['out', 'Pengeluaran']] as const).map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={n.type === k} onClick={() => setN({ ...n, type: k })} className={cx('press h-9 flex-1 rounded-pill text-sm font-semibold', n.type === k && 'bg-ink-900 text-white')}>{l}</button>)}
+          {([['in', 'Pemasukan'], ['out', 'Pengeluaran']] as const).map(([k, l]) => <button key={k} type="button" role="radio" aria-checked={n.type === k} onClick={() => setN({ ...n, type: k })} className={cx('press h-9 flex-1 rounded-pill text-sm font-semibold', n.type === k && 'bg-accent-500 text-on-accent')}>{l}</button>)}
         </div>
         <Field label="Tanggal"><Input type="datetime-local" value={format(new Date(n.date), "yyyy-MM-dd'T'HH:mm")} onChange={(e) => e.target.value && setN({ ...n, date: new Date(e.target.value).toISOString() })} /></Field>
         <div className="grid grid-cols-2 gap-3">
@@ -64,7 +64,7 @@ export function CatatanTab({ data }: { data: ReportData }) {
       </div>
       {!data.notes.length ? <EmptyState icon={<NotebookPen size={22} />} title="Belum ada catatan kas" />
         : <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">{data.notes.map((n) => (
-          <li key={n.id} className="flex items-center gap-3 rounded-card bg-white p-3">
+          <li key={n.id} className="flex items-center gap-3 rounded-card border border-line bg-white p-3">
             <Chip tone={n.type === 'in' ? 'highlight' : 'danger'} small>{n.type === 'in' ? 'Pemasukan' : 'Pengeluaran'}</Chip>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{n.category}{n.note && <span className="font-medium text-ink-600"> · {n.note}</span>}</p><p className="text-xs font-medium text-ink-500">{fmtDateTime(n.date)} · {METHOD_LABEL[n.method]}</p></div>
             <span className="tnum text-sm font-bold">{n.type === 'in' ? '+' : '-'}{formatRp(n.amount)}</span>

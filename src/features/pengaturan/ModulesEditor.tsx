@@ -21,7 +21,7 @@ function TypePicker() {
         return (
           <button key={t} type="button" aria-pressed={checked} disabled={locked} title={locked ? 'Minimal 2 jenis pesanan' : undefined}
             onClick={() => patchSettings({ business: { ...b, orderTypes: checked ? on.filter((x) => x !== t) : ORDER_TYPES.filter((x) => x === t || on.includes(x)) } })}
-            className={cx('press flex h-9 items-center gap-1.5 rounded-pill px-3 text-xs font-semibold disabled:cursor-not-allowed', checked ? 'bg-ink-900 text-white' : 'bg-white')}>
+            className={cx('press flex h-9 items-center gap-1.5 rounded-pill px-3 text-xs font-semibold disabled:cursor-not-allowed', checked ? 'bg-accent-500 text-on-accent' : 'bg-white')}>
             {checked && <Check size={14} strokeWidth={2.5} />}{TYPE_LABEL[t]}
           </button>
         );
@@ -40,7 +40,7 @@ export function ModulesEditor() {
         <p className="mb-2 text-xs font-semibold text-ink-600">Jenis usaha</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(Object.keys(PRESETS) as BusinessType[]).map((k) => (
-            <button key={k} type="button" aria-pressed={b.type === k} className={cx('press rounded-card p-3 text-left text-sm font-bold', b.type === k ? 'bg-ink-900 text-white' : 'bg-gray-100')}
+            <button key={k} type="button" aria-pressed={b.type === k} className={cx('press rounded-card p-3 text-left text-sm font-bold', b.type === k ? 'bg-accent-500 text-on-accent' : 'bg-gray-100')}
               onClick={async () => { if (k !== b.type && (await confirm({ title: `Ganti ke ${PRESETS[k].label}?`, message: 'Modul dan sebutan diatur ulang sesuai jenis usaha. Data tidak dihapus.' }))) await patchSettings({ business: presetBusiness(k) }); }}>
               {PRESETS[k].label}
             </button>

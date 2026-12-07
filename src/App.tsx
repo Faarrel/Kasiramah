@@ -14,7 +14,6 @@ import { PesananPage } from './features/pesanan/PesananPage';
 import { ProdukPage } from './features/produk/ProdukPage';
 import { SetupWizard } from './features/setup/SetupWizard';
 import { useCurrentUser, useSession } from './store/session';
-import { cx } from './components/ui/cx';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SettingsContext } from './hooks/useSettings';
 
@@ -27,7 +26,7 @@ export function App() {
   return (
     <SettingsContext.Provider value={settings ?? undefined}>
     <ErrorBoundary>
-    <div className={cx('h-full', settings?.compact && 'compact')}>
+    <div className="h-full">
       {!settings?.setupDone ? <SetupWizard /> : !userId || user === null ? <LoginPage /> : (
         <BrowserRouter>
           <Routes>
@@ -53,6 +52,6 @@ export function App() {
 }
 
 function Splash() {
-  return <div className="shell flex h-full items-center justify-center"><div className="skeleton h-12 w-12 rounded-pill" /></div>;
+  return <div className="flex h-full items-center justify-center"><div className="skeleton h-12 w-12 rounded-pill" /></div>;
 }
 

@@ -18,7 +18,7 @@ export function FilterPopover({ value, onChange, stockOn }: { value: MenuFilter;
           <div className="flex gap-1 rounded-pill bg-gray-100 p-1">
             {([['name', 'Nama'], ['price', 'Harga'], ['best', 'Terlaris']] as const).map(([k, l]) => (
               <button key={k} type="button" aria-pressed={value.sort === k} onClick={() => onChange({ ...value, sort: k })}
-                className={cx('press h-8 flex-1 rounded-pill text-xs font-semibold', value.sort === k && 'bg-ink-900 text-white')}>{l}</button>
+                className={cx('press h-8 flex-1 rounded-pill text-xs font-semibold', value.sort === k && 'bg-accent-500 text-on-accent')}>{l}</button>
             ))}
           </div>
         </div>

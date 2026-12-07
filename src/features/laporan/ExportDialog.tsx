@@ -83,10 +83,10 @@ export function ExportDialog({ open, onOpenChange, tab, data, periodLabel, txFil
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title="Export Laporan" description="Pilih format file untuk mengekspor laporan" width={440}>
       <div className="grid gap-2">
-        <Row tone="bg-highlight-400" icon={<FileSpreadsheet size={20} />} title="Excel (XLSX)" desc="Format spreadsheet untuk analisis data" onClick={() => run('xlsx')} />
+        <Row tone="bg-highlight-400 text-on-accent" icon={<FileSpreadsheet size={20} />} title="Excel (XLSX)" desc="Format spreadsheet untuk analisis data" onClick={() => run('xlsx')} />
         <Row tone="bg-info-100" icon={<Table size={20} />} title="CSV" desc="Format tabel sederhana dan universal" onClick={() => run('csv')} />
-        <Row tone="bg-danger-400" icon={<FileText size={20} />} title="PDF" desc="Format dokumen siap cetak" onClick={() => run('pdf')} />
-        <Row tone="bg-accent-500" icon={<Printer size={20} />} title="Print Thermal" desc="Cetak ringkasan laporan langsung ke printer Bluetooth" onClick={() => run('thermal')} />
+        <Row tone="bg-danger-400 text-on-accent" icon={<FileText size={20} />} title="PDF" desc="Format dokumen siap cetak" onClick={() => run('pdf')} />
+        <Row tone="bg-accent-500 text-on-accent" icon={<Printer size={20} />} title="Print Thermal" desc="Cetak ringkasan laporan langsung ke printer Bluetooth" onClick={() => run('thermal')} />
       </div>
     </Dialog>
   );

@@ -26,7 +26,7 @@ export function TablePicker({ open, onOpenChange, value, onPick, excludeOrderId 
               const n = busy?.get(t.id) ?? 0;
               return (
                 <button key={t.id} type="button" aria-pressed={value === t.id} onClick={() => { onPick(t.id); onOpenChange(false); }}
-                  className={cx('press flex h-16 flex-col items-center justify-center rounded-card text-sm font-bold', value === t.id ? 'bg-ink-900 text-white' : n ? 'bg-gray-chip text-ink-500' : 'bg-info-100')}>
+                  className={cx('press flex h-16 flex-col items-center justify-center rounded-card text-sm font-bold', value === t.id ? 'bg-accent-500 text-on-accent' : n ? 'bg-gray-chip text-ink-500' : 'bg-info-100')}>
                   {t.name}
                   <span className="text-[11px] font-semibold">{n ? `Terisi · ${n} bon` : `${t.seats} kursi`}</span>
                 </button>

@@ -1,7 +1,7 @@
 export type Role = 'owner' | 'cashier';
 export type OrderType = 'dine_in' | 'take_away' | 'delivery';
 export type OrderStatus = 'in_progress' | 'ready_to_serve' | 'completed' | 'canceled';
-export type PayMethod = 'cash' | 'qris' | 'transfer' | 'points';
+export type PayMethod = 'cash' | 'qris' | 'transfer';
 export type Discount = { type: 'percent' | 'amount'; value: number; label?: string; /** Set for vouchers. */ code?: string };
 
 export interface Category { id: string; name: string; sortOrder: number }
@@ -66,12 +66,6 @@ export interface Order {
 
 export interface Customer {
   id: string; name: string; phone?: string; email?: string; notes?: string;
-  isMember: boolean;
-}
-
-export interface PointsRow {
-  id: string; customerId: string; delta: number;
-  reason: 'earn' | 'redeem' | 'adjust'; orderId?: string; createdAt: string;
 }
 
 export interface StockMovement {
@@ -100,7 +94,7 @@ export interface Staff { id: string; name: string; active: boolean }
 export interface DiningTable { id: string; name: string; area: string; seats: number }
 
 export type BusinessType = 'cafe' | 'warung' | 'toko' | 'jasa' | 'custom';
-export type ModuleName = 'tables' | 'orderTypes' | 'openBill' | 'kitchen' | 'options' | 'stock' | 'barcode' | 'weight' | 'members' | 'service' | 'staff';
+export type ModuleName = 'tables' | 'orderTypes' | 'openBill' | 'kitchen' | 'options' | 'stock' | 'barcode' | 'weight' | 'service' | 'staff';
 export type Modules = Record<ModuleName, boolean>;
 export type ItemNoun = 'Menu' | 'Produk' | 'Layanan';
 
@@ -123,9 +117,7 @@ export interface AppSettings {
   tax: { name: string; rate: number; serviceName: string; serviceRate: number; taxOnService: boolean; rounding: 0 | 100 | 500 };
   bank: { bankName: string; accountNo: string; accountName: string };
   qris: { merchantName: string; image?: Blob; /** Text inside the QRIS image; when set, payment shows a QR with the amount filled in. */ payload?: string };
-  loyalty: { spendPerPoint: number; pointValue: number; minRedeem: number };
   printer: PrinterSettings;
   quickNotes: string[];
   noteCategories: string[];
-  compact: boolean;
 }

@@ -11,7 +11,7 @@ export type RLine =
   | { t: 'div' }
   | { t: 'feed' };
 
-export const METHOD_LABEL: Record<PayMethod, string> = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer', points: 'Poin' };
+export const METHOD_LABEL: Record<PayMethod, string> = { cash: 'Tunai', qris: 'QRIS', transfer: 'Transfer' };
 export const TYPE_LABEL = { dine_in: 'Dine In', take_away: 'Take Away', delivery: 'Delivery' } as const;
 export const fmtDateTime = (iso: string) => format(new Date(iso), 'd MMM yyyy HH:mm', { locale: localeId });
 

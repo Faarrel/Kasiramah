@@ -3,7 +3,6 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Field, Input, Select } from '../../components/ui/Field';
 import { IconButton } from '../../components/ui/IconButton';
-import { MoneyInput } from '../../components/ui/MoneyInput';
 import { Thumb } from '../../components/ui/Thumb';
 import { Toggle } from '../../components/ui/Toggle';
 import { toast, toastError } from '../../components/ui/Toast';
@@ -77,17 +76,6 @@ export function BankForm() {
   );
 }
 
-export function LoyaltyForm() {
-  const [v, set, save] = useSection('loyalty');
-  return (
-    <Form onSave={save}>
-      <Field label="Belanja per 1 poin"><MoneyInput value={v.spendPerPoint} onChange={(spendPerPoint) => set({ ...v, spendPerPoint })} /></Field>
-      <Field label="Nilai 1 poin"><MoneyInput value={v.pointValue} onChange={(pointValue) => set({ ...v, pointValue })} /></Field>
-      <Field label="Minimal poin untuk ditukar"><Input type="number" min={0} value={v.minRedeem} onChange={(e) => set({ ...v, minRedeem: Math.max(0, +e.target.value) })} /></Field>
-    </Form>
-  );
-}
-
 export function QrisForm() {
   const [v, set, save] = useSection('qris');
   const preview = useBlobUrl(v.image);
@@ -122,11 +110,6 @@ export function QuickNotesForm() {
         <Button variant="white" className="h-11 bg-gray-100" disabled={!n.trim() || v.includes(n.trim())} onClick={() => { set([...v, n.trim()]); setN(''); }}>Tambah</Button></div>
     </Form>
   );
-}
-
-export function AppearanceForm() {
-  const s = useSettings()!;
-  return <label className="flex items-center justify-between rounded-card bg-gray-100 p-3 text-sm font-semibold">Mode ringkas (teks lebih kecil)<Toggle label="Mode ringkas" checked={s.compact} onChange={(compact) => patchSettings({ compact })} /></label>;
 }
 
 export function About() {

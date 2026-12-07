@@ -77,15 +77,15 @@ export function OrderDrawer({ orderId, onClose }: { orderId?: string; onClose: (
           <div className="flex flex-wrap items-center gap-2"><StatusChip status={o.status} /><span className="text-xs font-semibold">{o.paymentStatus === 'paid' ? 'Lunas' : 'Belum dibayar'}</span></div>
           {m.kitchen && o.status !== 'canceled' && <div>
             <p className="mb-1 text-xs font-semibold text-ink-600">Ubah Status</p>
-            <div role="radiogroup" className="flex gap-1 rounded-pill bg-white/60 p-1">
-              {statuses.map((st) => <button key={st} type="button" role="radio" aria-checked={o.status === st} onClick={() => setOrderStatus(o.id, st)} className={cx('press h-9 flex-1 rounded-pill text-xs font-semibold', o.status === st && 'bg-ink-900 text-white')}>{STATUS_LABEL[st]}</button>)}
+            <div role="radiogroup" className="flex gap-1 rounded-pill border border-line bg-white p-1">
+              {statuses.map((st) => <button key={st} type="button" role="radio" aria-checked={o.status === st} onClick={() => setOrderStatus(o.id, st)} className={cx('press h-9 flex-1 rounded-pill text-xs font-semibold', o.status === st && 'bg-accent-500 text-on-accent')}>{STATUS_LABEL[st]}</button>)}
             </div>
           </div>}
           {wa != null && <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); sendWhatsApp(o, wa); setWa(undefined); }}>
             <Input autoFocus inputMode="tel" placeholder="Nomor WA" aria-label="Nomor WhatsApp" value={wa} onChange={(e) => setWa(e.target.value)} className="bg-white" />
             <Button type="submit" className="h-11 px-4 text-sm">Kirim</Button>
           </form>}
-          <div className="grid gap-1 rounded-card bg-white p-3">
+          <div className="grid gap-1 rounded-card border border-line bg-white p-3">
             <Row k="Pelanggan" v={o.customerName || '-'} />
             {m.orderTypes && <Row k="Jenis" v={TYPE_LABEL[o.type]} />}
             <Row k="Meja" v={names?.table} />
@@ -98,7 +98,7 @@ export function OrderDrawer({ orderId, onClose }: { orderId?: string; onClose: (
           </div>
           <ul className="grid gap-2">
             {o.lines.map((l) => (
-              <li key={l.id} className="rounded-card bg-white p-3">
+              <li key={l.id} className="rounded-card border border-line bg-white p-3">
                 <div className="flex justify-between gap-2 text-sm"><span className="font-bold">{formatQty(l.quantity, l.unit)} x {l.name}</span><span className="tnum font-bold">{formatRp(lineNet(l))}</span></div>
                 {l.options.length > 0 && <p className="text-xs font-medium text-ink-500">{l.options.map((x) => x.optionName).join(', ')}</p>}
                 {l.note && <p className="text-xs font-medium text-ink-600">Catatan: {l.note}</p>}
@@ -106,7 +106,7 @@ export function OrderDrawer({ orderId, onClose }: { orderId?: string; onClose: (
               </li>
             ))}
           </ul>
-          {o.note && <p className="rounded-card bg-white p-3 text-sm font-medium">Catatan: {o.note}</p>}
+          {o.note && <p className="rounded-card border border-line bg-white p-3 text-sm font-medium">Catatan: {o.note}</p>}
           <div className="grid gap-1 rounded-card bg-accent-300 p-3">
             <Row k="Subtotal" v={formatRp(o.subtotal)} />
             {o.discountAmount > 0 && <Row k="Diskon" v={'-' + formatRp(o.discountAmount)} />}
@@ -116,11 +116,11 @@ export function OrderDrawer({ orderId, onClose }: { orderId?: string; onClose: (
             <div className="flex justify-between text-base font-bold"><span>Total</span><span className="tnum">{formatRp(o.total)}</span></div>
             {o.payments.map((p) => <Row key={p.id} k={METHOD_LABEL[p.method]} v={formatRp(p.tendered ?? p.amount)} />)}
           </div>
-          {names?.sameTable && names.sameTable.length > 0 && <div className="grid gap-2 rounded-card bg-white p-3">
+          {names?.sameTable && names.sameTable.length > 0 && <div className="grid gap-2 rounded-card border border-line bg-white p-3">
             <p className="text-sm font-bold">Bon lain di meja ini</p>
             {names.sameTable.map((x) => (
               <div key={x.id} className="flex items-center justify-between gap-2 text-sm"><span className="font-semibold">#{x.id} · {x.customerName || `Antrian ${x.queueNo}`} · {formatRp(x.total)}</span>
-                <Button variant="outline" onClick={async () => { if (await confirm({ title: `Gabung #${x.id} ke bon ini?` })) { await mergeOrders(o, x, s); toast('Bon digabung'); } }}>Gabung</Button></div>
+                <Button variant="outline" className="border-0! bg-gray-100!" onClick={async () => { if (await confirm({ title: `Gabung #${x.id} ke bon ini?` })) { await mergeOrders(o, x, s); toast('Bon digabung'); } }}>Gabung</Button></div>
             ))}
           </div>}
         </div>}

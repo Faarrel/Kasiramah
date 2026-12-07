@@ -39,10 +39,10 @@ export function SuccessDialog({ order: o, change, onClose }: { order: Order; cha
     <Dialog open onOpenChange={(v) => !v && onClose()} title="Transaksi Berhasil!" width={460} hideClose
       footer={<Button block onClick={onClose}>Selesai</Button>}>
       <div className="grid gap-4">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-pill bg-info-100"><Check size={30} strokeWidth={2.5} /></div>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-pill bg-accent-500 text-on-accent"><Check size={30} strokeWidth={2.5} /></div>
         <div className="rounded-card bg-accent-300 p-4 text-center">
           <p className="text-xs font-semibold text-ink-600">Total Pembayaran</p>
-          <p className="tnum text-2xl font-extrabold">{formatRp(o.total)}</p>
+          <p className="tnum text-2xl font-bold">{formatRp(o.total)}</p>
           <p className="text-sm font-semibold">Kembalian: {formatRp(change)}</p>
         </div>
         <div className="grid gap-1 text-sm">

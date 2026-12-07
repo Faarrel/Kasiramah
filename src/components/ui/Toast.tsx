@@ -17,11 +17,11 @@ export function ToastViewport() {
   const items = useToasts((s) => s.items);
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex flex-col items-center gap-2 px-4">
-      {/* Big, coloured card that drops in, so a save is hard to miss. */}
+      {/* Black pill that drops in, so a save is hard to miss (design.md 7.12). */}
       {items.map((t) => (
-        <div key={t.id} role="status" className={cx('anim-toast-in flex min-w-72 max-w-md items-center gap-3 rounded-card py-3 pr-5 pl-3 text-[15px] font-bold shadow-pop',
-          t.tone === 'error' ? 'bg-danger-400 text-ink-900' : 'bg-accent-700 text-white')}>
-          <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-pill', t.tone === 'error' ? 'bg-ink-900 text-danger-400' : 'bg-white text-accent-700')}>
+        <div key={t.id} role="status" className={cx('anim-toast-in flex min-w-72 max-w-md items-center gap-3 rounded-pill py-2 pr-5 pl-2 text-sm font-semibold shadow-pop',
+          t.tone === 'error' ? 'bg-danger-400 text-on-accent' : 'bg-ink-900 text-white')}>
+          <span className={cx('flex h-8 w-8 shrink-0 items-center justify-center rounded-pill', t.tone === 'error' ? 'bg-white text-danger-400' : 'bg-accent-500 text-on-accent')}>
             {t.tone === 'error' ? <X size={20} strokeWidth={2.5} /> : <Check size={20} strokeWidth={2.5} />}
           </span>
           {t.text}

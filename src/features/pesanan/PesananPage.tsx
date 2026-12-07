@@ -37,7 +37,7 @@ export function PesananPage() {
     <Page title="Pesanan" tabs={typesOn && <PillTabs label="Jenis pesanan" value={type} onChange={setType}
       items={[{ key: 'all' as const, label: 'Semua', count: orders?.length ?? 0 }, ...types.map((t) => ({ key: t, label: TYPE_LABEL[t], count: count(t) }))]} />}>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-pill bg-white px-4">
+        <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-pill border border-line bg-white px-4">
           <Search size={16} className="text-ink-500" />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, ID, atau meja" aria-label="Cari pesanan" className="h-full flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-ink-500" />
         </label>

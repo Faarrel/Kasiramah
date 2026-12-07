@@ -40,7 +40,7 @@ export function OptionDialog({ product: p, onClose, onConfirm }: Props) {
                 const on = sel[g.id]?.includes(o.id);
                 return (
                   <button key={o.id} type="button" role={g.type === 'single' ? 'radio' : 'checkbox'} aria-checked={!!on} onClick={() => toggle(g.id, o.id, g.type === 'single')}
-                    className={cx('press flex h-10 items-center gap-1.5 rounded-pill px-4 text-sm font-semibold', on ? 'bg-ink-900 text-white' : 'bg-gray-100')}>
+                    className={cx('press flex h-10 items-center gap-1.5 rounded-pill px-4 text-sm font-semibold', on ? 'bg-accent-500 text-on-accent' : 'bg-gray-100')}>
                     {on && <Check size={14} />}{o.name}{o.priceDelta !== 0 && <span className="text-xs opacity-70">{o.priceDelta > 0 ? '+' : ''}{formatRp(o.priceDelta)}</span>}
                   </button>
                 );

@@ -9,7 +9,7 @@ const pcs = (o: Order) => o.lines.length;
 
 export function OrderCard({ order: o, tableName, showPayment, onOpen }: Props) {
   return (
-    <button type="button" onClick={onOpen} className="lift flex w-full min-w-0 flex-col gap-2 rounded-card bg-white p-3 text-left">
+    <button type="button" onClick={onOpen} className="lift flex w-full min-w-0 flex-col gap-2 rounded-card border border-line bg-white p-3 text-left">
       <div className="flex w-full items-baseline justify-between gap-2">
         <span className="truncate text-[15px] font-bold">{o.customerName || `Antrian ${o.queueNo}`}</span>
         <span className="shrink-0 text-xs font-medium text-ink-500">#{o.id}</span>

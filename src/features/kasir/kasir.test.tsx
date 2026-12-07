@@ -21,7 +21,7 @@ describe('Kasir', () => {
     // increase from the cart, then check the card stepper
     fireEvent.click(within(panel()).getByRole('button', { name: 'Tambah Espresso' }));
     expect(useCart.getState().lines[0].quantity).toBe(2);
-    expect(within(menu()).getAllByText('2').length).toBeGreaterThan(0);
+    expect(within(menu()).getAllByText('02').length).toBeGreaterThan(0);
     // decrease from the card down to zero removes the line
     fireEvent.click(within(menu()).getByRole('button', { name: 'Kurangi Espresso' }));
     fireEvent.click(within(menu()).getByRole('button', { name: 'Kurangi Espresso' }));

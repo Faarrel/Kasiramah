@@ -41,7 +41,7 @@ export function StockDialog({ product: p, onClose }: { product?: Product; onClos
       footer={<Button block disabled={!valid} onClick={save}>{mode === 'add' ? 'Tambah Stok' : 'Simpan Koreksi'}</Button>}>
       <div className="grid gap-3">
         <div className="flex gap-1 rounded-pill bg-gray-100 p-1">
-          {([['add', 'Tambah Stok'], ['fix', 'Koreksi Stok']] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={cx('press h-9 flex-1 rounded-pill text-sm font-semibold', mode === k && 'bg-ink-900 text-white')}>{l}</button>)}
+          {([['add', 'Tambah Stok'], ['fix', 'Koreksi Stok']] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => setMode(k)} className={cx('press h-9 flex-1 rounded-pill text-sm font-semibold', mode === k && 'bg-accent-500 text-on-accent')}>{l}</button>)}
         </div>
         <Field label={mode === 'add' ? 'Jumlah masuk' : 'Stok sebenarnya'} required><Input autoFocus inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} /></Field>
         {mode === 'fix' && <Field label="Alasan"><Select value={reason} onChange={(v) => setReason(v as typeof reason)}><option value="adjustment">Koreksi hitung</option><option value="waste">Rusak / terbuang</option></Select></Field>}

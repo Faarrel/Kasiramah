@@ -1,10 +1,25 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { uid } from '../lib/id';
+import { fitUnder } from '../lib/image';
 import { normalizeWa } from './whatsapp';
 import { can } from './permissions';
-import { pointsBalance, pointsEarned, maxRedeemable } from './loyalty';
 import { expectedCash } from './shift';
 import { enabledTypes, PRESETS, presetBusiness, setModule } from './modules';
 import type { Order } from '../types';
+
+describe('uid', () => {
+  it('works without crypto.randomUUID (plain http)', () => {
+    const c = globalThis.crypto;
+    vi.stubGlobal('crypto', { getRandomValues: c.getRandomValues.bind(c) });
+    try {
+      const a = uid();
+      expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+      expect(uid()).not.toBe(a);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
 
 describe('whatsapp', () => {
   it.each([['08123456789', '628123456789'], ['8123456789', '628123456789'], ['+62 812-3456-789', '628123456789'], ['628123456789', '628123456789']])('%s', (a, b) => expect(normalizeWa(a)).toBe(b));
@@ -17,15 +32,6 @@ describe('permissions', () => {
     expect(can('cashier', 'exportReport')).toBe(false);
     expect(can('cashier', 'cancelPaidOrder')).toBe(false);
     expect(can(undefined, 'viewProfit')).toBe(false);
-  });
-});
-
-describe('loyalty', () => {
-  it('earn and redeem', () => {
-    expect(pointsEarned(125000, 10000)).toBe(12);
-    expect(pointsBalance([{ delta: 12 }, { delta: -5 }, { delta: 3 }])).toBe(10);
-    expect(maxRedeemable(50, 1500, 100, 10)).toBe(15);
-    expect(maxRedeemable(5, 100000, 100, 10)).toBe(0);
   });
 });
 
@@ -47,7 +53,7 @@ describe('presets', () => {
     expect(presetBusiness('toko')).toMatchObject({ itemNoun: 'Produk', modules: { openBill: false, orderTypes: false, barcode: true, weight: true, stock: true } });
     expect(presetBusiness('jasa')).toMatchObject({ itemNoun: 'Layanan', modules: { stock: false, staff: true, openBill: false } });
     const c = presetBusiness('custom').modules;
-    expect(Object.entries(c).filter(([, v]) => v).map(([k]) => k).sort()).toEqual(['members', 'options']);
+    expect(Object.entries(c).filter(([, v]) => v).map(([k]) => k).sort()).toEqual(['options']);
     expect(Object.keys(PRESETS)).toHaveLength(5);
   });
   it('order types: module off is take away only, fewer than two picked means all', () => {
@@ -63,5 +69,19 @@ describe('presets', () => {
   it('tables pulls in orderTypes, not openBill', () => {
     const m = setModule(presetBusiness('toko').modules, 'tables', true);
     expect(m).toMatchObject({ tables: true, orderTypes: true, openBill: false });
+  });
+});
+
+describe('fitUnder', () => {
+  // Fake encoder: size grows with side and quality.
+  const enc = async (side: number, q: number) => new Blob([new Uint8Array(Math.round(side * side * q))]);
+  it('lowers quality before shrinking', async () => {
+    expect((await fitUnder(enc, 480, 480 * 480 * 0.6)).size).toBe(Math.round(480 * 480 * 0.55));
+  });
+  it('shrinks the side when quality alone is not enough', async () => {
+    expect((await fitUnder(enc, 480, 100_000)).size).toBeLessThanOrEqual(100_000);
+  });
+  it('returns the smallest try when nothing fits', async () => {
+    expect((await fitUnder(enc, 480, 1)).size).toBe(Math.round(152 * 152 * 0.55));
   });
 });

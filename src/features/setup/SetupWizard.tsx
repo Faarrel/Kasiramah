@@ -43,8 +43,8 @@ export function SetupWizard() {
   };
 
   return (
-    <div className="shell flex min-h-full items-center justify-center p-4">
-      <div className="main-surf flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col rounded-panel p-6">
+    <div className="flex min-h-full items-center justify-center p-4">
+      <div className="main-surf flex max-h-[calc(100dvh-32px)] w-full max-w-2xl flex-col rounded-panel border border-line p-6">
         <div className="flex items-center justify-between"><Logo dark /><span className="text-xs font-semibold text-ink-600">Langkah {step + 1} dari {steps.length}</span></div>
         <div className="scroll-thin mt-6 min-h-0 flex-1 overflow-y-auto">
           {cur === 'usaha' && <>
@@ -53,8 +53,8 @@ export function SetupWizard() {
             <div role="radiogroup" className="mt-4 grid gap-3 sm:grid-cols-2">
               {(Object.keys(PRESETS) as BusinessType[]).map((k) => (
                 <button key={k} type="button" role="radio" aria-checked={s.business.type === k} onClick={() => setS({ ...s, business: presetBusiness(k) })}
-                  className={cx('press flex items-center gap-3 rounded-card p-4 text-left', s.business.type === k ? 'bg-ink-900 text-white' : 'bg-white')}>
-                  <span className="flex-1"><span className="block font-bold">{PRESETS[k].label}</span><span className={cx('text-xs font-medium', s.business.type === k ? 'text-white/70' : 'text-ink-500')}>{PRESETS[k].desc}</span></span>
+                  className={cx('press flex items-center gap-3 rounded-card p-4 text-left', s.business.type === k ? 'bg-accent-500 text-on-accent' : 'bg-white')}>
+                  <span className="flex-1"><span className="block font-bold">{PRESETS[k].label}</span><span className={cx('text-xs font-medium', s.business.type === k ? 'text-on-accent/75' : 'text-ink-500')}>{PRESETS[k].desc}</span></span>
                   {s.business.type === k && <Check size={18} />}
                 </button>
               ))}
@@ -87,7 +87,7 @@ export function SetupWizard() {
             <p className="text-sm font-medium text-ink-600">Cek fitur yang aktif untuk {PRESETS[s.business.type].label}.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {(Object.keys(MODULE_INFO) as ModuleName[]).map((k) => (
-                <div key={k} className="flex items-center gap-3 rounded-card bg-white p-3">
+                <div key={k} className="flex items-center gap-3 rounded-card border border-line bg-white p-3">
                   <span className="flex-1"><span className="block text-sm font-bold">{MODULE_INFO[k].label}</span><span className="text-xs font-medium text-ink-500">{MODULE_INFO[k].desc}</span></span>
                   <Toggle label={MODULE_INFO[k].label} checked={m[k]} onChange={(v) => setS({ ...s, business: { ...s.business, modules: setModule(m, k, v) } })} />
                 </div>

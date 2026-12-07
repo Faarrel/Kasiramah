@@ -11,11 +11,9 @@ export function defaultSettings(type: BusinessType = 'cafe'): AppSettings {
     tax: { name: 'Pajak', rate: 0, serviceName: 'Service', serviceRate: 0, taxOnService: false, rounding: 0 },
     bank: { bankName: '', accountNo: '', accountName: '' },
     qris: { merchantName: '' },
-    loyalty: { spendPerPoint: 10000, pointValue: 100, minRedeem: 10 },
     printer: { driver: 'browser', paperWidth: 58, headerLines: [], footerLines: ['Terima kasih!'], showFields: {} },
     quickNotes: ['Tanpa gula', 'Kurang es', 'Pedas', 'Dibungkus'],
     noteCategories: ['Bahan Baku', 'Gaji', 'Sewa', 'Listrik', 'Lainnya'],
-    compact: false,
   };
 }
 

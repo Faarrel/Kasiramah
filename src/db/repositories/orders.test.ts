@@ -9,20 +9,17 @@ const draft = (extra: Partial<OrderDraft> = {}): OrderDraft => ({
 });
 
 describe('order transactions', () => {
-  it('pay reduces stock and writes points; cancel restores', async () => {
+  it('pay reduces stock; cancel restores', async () => {
     const s = await setup({ tax: 10 });
-    await db.customers.add({ id: 'cu1', name: 'Budi', isMember: true });
-    const o = await payOrder(draft(), s, { payments: [{ method: 'cash', amount: 50000, tendered: 50000 }, { method: 'qris', amount: 55600 }], redeemPoints: 0 });
+    const o = await payOrder(draft(), s, { payments: [{ method: 'cash', amount: 50000, tendered: 50000 }, { method: 'qris', amount: 55600 }] });
     expect(o.total).toBe(105600);
     expect((await db.products.get('p2'))!.stock).toBe(7);
     expect(await db.stockMovements.where('productId').equals('p2').count()).toBe(1);
-    expect((await db.points.toArray())[0].delta).toBe(10); // floor(105.600 / 10.000)
-    await expect(payOrder(draft(), s, { payments: [], redeemPoints: 0 })).rejects.toThrow('sudah dibayar');
+    await expect(payOrder(draft(), s, { payments: [] })).rejects.toThrow('sudah dibayar');
 
     await cancelOrder((await db.orders.get(o.id))!, 'Salah input', 'u1', s);
     expect((await db.products.get('p2'))!.stock).toBe(10);
     expect((await db.orders.get(o.id))!.status).toBe('canceled');
-    expect((await db.points.toArray()).reduce((a, r) => a + r.delta, 0)).toBe(0);
   });
 
   it('open bill does not touch stock; split moves quantities', async () => {

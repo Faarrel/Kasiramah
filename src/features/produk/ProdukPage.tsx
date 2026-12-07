@@ -68,27 +68,27 @@ export function ProdukPage() {
   return (
     <Page title={t.item} tabs={<PillTabs label="Tab" value={tab} onChange={(k) => setParams(k === 'kategori' ? { tab: k } : {})} items={[{ key: 'produk', label: t.item }, { key: 'kategori', label: 'Kategori' }]} />}
       actions={tab === 'produk' && canEdit && <>
-        <label title="Import CSV" className="press flex h-10 cursor-pointer items-center gap-2 rounded-pill bg-glass px-4 text-sm font-semibold max-md:px-3"><Upload size={16} /><span className="max-md:sr-only">Import CSV</span>
+        <label title="Import CSV" className="press flex h-10 cursor-pointer items-center gap-2 rounded-pill border border-line bg-white px-4 text-sm font-semibold max-md:px-3"><Upload size={16} /><span className="max-md:sr-only">Import CSV</span>
           <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) doImport(f); e.target.value = ''; }} /></label>
         <Button variant="glass" title="Export CSV" className="max-md:px-3" icon={<Download size={16} />} onClick={() => exportCsv(productsToRows(products ?? [], cats ?? []), `produk-${new Date().toISOString().slice(0, 10)}.csv`)}><span className="max-md:sr-only">Export CSV</span></Button>
         <Button className="h-10 rounded-pill text-sm" icon={<Plus size={16} />} onClick={() => setEdit('new')}>Tambah</Button>
       </>}>
       {tab === 'kategori' ? <CategoryTab /> : <>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-pill bg-white px-4">
+          <label className="flex h-10 min-w-48 flex-1 items-center gap-2 rounded-pill border border-line bg-white px-4">
             <Search size={16} className="text-ink-500" />
             <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Cari ${t.lower}, SKU, barcode`} aria-label={`Cari ${t.lower}`} className="h-full flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-ink-500" />
           </label>
           <Select aria-label="Kategori" className="h-10 w-auto rounded-pill bg-white" value={cat} onChange={(v) => setCat(v)}>
             <option value="">Semua kategori</option>{cats?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </Select>
-          {stockOn && <label className="flex h-10 items-center gap-2 rounded-pill bg-glass px-3 text-sm font-semibold"><Toggle label="Stok menipis" checked={low} onChange={setLow} />Stok menipis</label>}
+          {stockOn && <label className="flex h-10 items-center gap-2 rounded-pill border border-line bg-white px-3 text-sm font-semibold"><Toggle label="Stok menipis" checked={low} onChange={setLow} />Stok menipis</label>}
         </div>
         {!list ? <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-20" />)}</div>
           : !list.length ? <EmptyState icon={<Package size={22} />} title={t.notFound} action={canEdit && <Button className="h-10 text-sm" onClick={() => setEdit('new')}>Tambah {t.item}</Button>} />
           : <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {list.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 rounded-card bg-white p-2 pr-3">
+              <li key={p.id} className="flex items-center gap-3 rounded-card border border-line bg-white p-2 pr-3">
                 <Thumb name={p.name} photo={p.photo} size={56} className="max-[359px]:hidden" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-bold">{p.name}</p>

@@ -5,7 +5,7 @@ import { Input } from '../../components/ui/Field';
 import { Popover } from '../../components/ui/Popover';
 import { useSettings } from '../../hooks/useSettings';
 
-const chip = 'press flex h-7 max-w-full min-w-0 items-center gap-1 rounded-pill bg-gray-100 px-3 text-xs font-semibold';
+const chip = 'press flex h-6 max-w-full min-w-0 items-center gap-1 rounded-pill bg-gray-100 px-2.5 text-xs font-medium text-ink-600';
 
 export function LineNoteChip({ note, onSave }: { note?: string; onSave: (n?: string) => void }) {
   const s = useSettings();
@@ -14,7 +14,7 @@ export function LineNoteChip({ note, onSave }: { note?: string; onSave: (n?: str
   const save = (v?: string) => { onSave(v?.trim() || undefined); setOpen(false); };
   return (
     <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) setText(note ?? ''); }}
-      trigger={<button type="button" className={chip}><NotebookPen size={12} className="shrink-0" /><span className="truncate">{note || 'Tambah Catatan'}</span></button>}>
+      trigger={<button type="button" aria-label={note ? undefined : 'Tambah Catatan'} className={chip}><NotebookPen size={12} className="shrink-0" /><span className="truncate">{note || 'Catatan'}</span></button>}>
       <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); save(text); }}>
         <Input autoFocus aria-label="Catatan item" placeholder="Catatan untuk item ini" value={text} onChange={(e) => setText(e.target.value)} />
         <div className="flex flex-wrap gap-2">

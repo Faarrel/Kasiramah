@@ -7,10 +7,10 @@ import { cx } from './cx';
 export function Field({ label, children, hint, error, className, required }: { label: ReactNode; children: ReactNode; hint?: ReactNode; error?: ReactNode; className?: string; required?: boolean }) {
   return (
     <label className={cx('flex flex-col gap-1', className)}>
-      <span className="text-xs font-semibold text-ink-600">{label}{required && <><span aria-hidden className="ml-0.5 text-danger-400">*</span><span className="sr-only"> (wajib)</span></>}</span>
+      <span className="text-xs font-medium text-ink-500">{label}{required && <><span aria-hidden className="ml-0.5 text-danger-400">*</span><span className="sr-only"> (wajib)</span></>}</span>
       {children}
       {hint && <span className="text-xs font-medium text-ink-500">{hint}</span>}
-      {error && <span role="alert" className="rounded-input bg-danger-400/25 px-3 py-1 text-xs font-semibold text-ink-900">{error}</span>}
+      {error && <span role="alert" className="text-xs font-medium text-danger-400">{error}</span>}
     </label>
   );
 }
@@ -18,7 +18,7 @@ export function Field({ label, children, hint, error, className, required }: { l
 /** Full width unless the caller sets a width. */
 const withWidth = (c?: string) => (c && /(^|\s)(w-|min-w-|flex-1)/.test(c) ? c : cx('w-full', c));
 
-export const inputCls = 'h-11 rounded-input border border-line bg-white px-3 text-sm font-medium text-ink-900 placeholder:text-ink-500 outline-none focus-visible:outline-2 disabled:opacity-60';
+export const inputCls = 'h-11 rounded-input border border-line bg-white px-3.5 text-sm font-medium text-ink-900 placeholder:text-ink-400 outline-none disabled:opacity-60';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
   return <input ref={ref} className={cx(inputCls, withWidth(className))} {...p} />;
@@ -43,11 +43,11 @@ export function Select({ value, onChange, children, className, disabled, placeho
       </S.Trigger>
       <S.Portal>
         <S.Content position="popper" sideOffset={6} collisionPadding={12}
-          className="anim-fade-in z-50 max-h-[min(320px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card bg-white p-1.5 shadow-pop">
+          className="anim-fade-in z-50 max-h-[min(320px,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-line bg-white p-2 shadow-pop">
           <S.Viewport>
             {opts.map((o) => (
               <S.Item key={o.value} value={enc(o.value)}
-                className="flex h-10 cursor-pointer select-none items-center gap-3 rounded-input px-3 text-sm font-semibold outline-none data-[highlighted]:bg-gray-100 data-[state=checked]:text-accent-700">
+                className="flex h-10 cursor-pointer select-none items-center gap-3 rounded-[10px] px-3 text-sm font-semibold outline-none data-[highlighted]:bg-gray-100">
                 <S.ItemText>{o.label}</S.ItemText>
                 <S.ItemIndicator className="ml-auto"><Check size={16} /></S.ItemIndicator>
               </S.Item>

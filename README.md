@@ -16,10 +16,15 @@
   <img src="https://img.shields.io/badge/status-demo-fab10e" alt="Status demo" />
 </p>
 
+<p align="center">
+  <b><a href="https://lapakasir.pages.dev">Coba demo: lapakasir.pages.dev</a></b>
+</p>
+
 ![Halaman Kasir](docs/screenshots/03-kasir.png)
 
-> **Status:** versi web ini adalah **demo**. Rencananya Lapakasir akan dibuat menjadi aplikasi mobile dan desktop
-> dengan kode yang sama (lihat [Rencana](#rencana)).
+> **Status:** versi web ini adalah **demo**. Versi aplikasi Windows dan Android dibuat dari kode yang sama
+> (lihat [Aplikasi Desktop dan Android](#aplikasi-desktop-dan-android)). Data demo tersimpan di browser masing-masing
+> pengunjung, jadi tidak ada data yang terlihat atau tertimpa orang lain.
 
 ---
 
@@ -31,6 +36,7 @@
 - [Mulai Cepat](#mulai-cepat)
 - [Coba di HP (jaringan yang sama)](#coba-di-hp-jaringan-yang-sama)
 - [Aplikasi Desktop dan Android](#aplikasi-desktop-dan-android)
+- [Hosting Demo di Cloudflare](#hosting-demo-di-cloudflare)
 - [Data, Backup, dan Pindah Perangkat](#data-backup-dan-pindah-perangkat)
 - [Printer dan Scanner](#printer-dan-scanner)
 - [Peran Pengguna](#peran-pengguna)
@@ -245,6 +251,26 @@ iOS juga didukung Tauri, tetapi hanya bisa di-build di Mac dengan Xcode.
 - **Cetak lewat dialog print** jalan di Windows, tetapi tidak di Android.
 - Data aplikasi terpisah dari data versi web di browser. Pindahkan dengan Export/Import Backup.
 
+## Hosting Demo di Cloudflare
+
+Demo di [lapakasir.pages.dev](https://lapakasir.pages.dev) di-hosting gratis di **Cloudflare Pages** yang tersambung ke repo ini: setiap push ke `main` otomatis di-build dan di-deploy ulang dalam satu sampai dua menit. Push ke branch lain mendapat alamat preview sendiri, misalnya `nama-branch.lapakasir.pages.dev`.
+
+Untuk membuatnya di akun Cloudflare sendiri (misalnya setelah fork):
+
+1. Dashboard Cloudflare → **Workers & Pages** → **Create application** → **Continue to Pages** → **Import an existing Git repository**, lalu pilih repo ini.
+2. Isi pengaturan build:
+
+   | Pengaturan | Nilai |
+   |---|---|
+   | Framework preset | None |
+   | Build command | `npm run build` |
+   | Build output directory | `dist` |
+   | Environment variable | `NODE_VERSION` = `22` |
+
+3. Klik **Save and Deploy**. Alamatnya menjadi `nama-proyek.pages.dev`; domain sendiri bisa ditambah di tab **Custom domains** proyek.
+
+Tidak perlu file konfigurasi tambahan: Pages otomatis mengarahkan alamat seperti `/kasir` ke aplikasi, dan HTTPS-nya membuat versi web bisa di-install sebagai aplikasi (PWA).
+
 ## Data, Backup, dan Pindah Perangkat
 
 - Data disimpan di **IndexedDB** browser (lewat [Dexie](https://dexie.org)), bukan di server. Setiap perangkat punya datanya sendiri.
@@ -286,6 +312,7 @@ Setiap pengguna masuk dengan PIN 6 angka.
 | Data | Dexie (IndexedDB), Zustand |
 | Build dan offline | Vite, vite-plugin-pwa (service worker) |
 | Aplikasi desktop dan Android | Tauri 2 (Rust), GitHub Actions |
+| Hosting demo | Cloudflare Pages |
 | Export dan QR | SheetJS (XLSX), qrcode, jsQR, html-to-image |
 | Pengujian | Vitest, Testing Library, fake-indexeddb |
 

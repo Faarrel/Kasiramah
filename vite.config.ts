@@ -10,6 +10,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
+      // The Tauri app ships its files inside the installer, so a service worker would only serve stale copies after an update.
+      disable: !!process.env.TAURI_ENV_PLATFORM,
       registerType: 'autoUpdate',
       includeAssets: ['logo-64.png', 'apple-touch-icon.png'],
       // The full-size source logo is not needed offline; the resized icons are.

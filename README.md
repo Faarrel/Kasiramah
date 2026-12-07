@@ -30,6 +30,7 @@
 - [Tangkapan Layar](#tangkapan-layar)
 - [Mulai Cepat](#mulai-cepat)
 - [Coba di HP (jaringan yang sama)](#coba-di-hp-jaringan-yang-sama)
+- [Aplikasi Desktop dan Android](#aplikasi-desktop-dan-android)
 - [Data, Backup, dan Pindah Perangkat](#data-backup-dan-pindah-perangkat)
 - [Printer dan Scanner](#printer-dan-scanner)
 - [Peran Pengguna](#peran-pengguna)
@@ -159,6 +160,91 @@ npm run build
 npm run preview
 ```
 
+## Aplikasi Desktop dan Android
+
+Versi aplikasi dibungkus dengan [Tauri 2](https://v2.tauri.app): kode React yang sama ditampilkan di jendela native, dengan installer Windows sekitar 5–10 MB. Datanya tetap tersimpan di perangkat dan bisa dipindah dengan Export/Import Backup seperti versi web.
+
+### Unduh hasil build
+
+Workflow [`.github/workflows/build-apps.yml`](.github/workflows/build-apps.yml) berjalan otomatis setiap push ke `main` (bisa juga dijalankan manual dari tab **Actions → Build aplikasi → Run workflow**).
+
+1. Buka tab **Actions**, pilih run terakhir yang berhasil.
+2. Di bagian **Artifacts**, unduh:
+   - `lapakasir-windows` berisi installer `.exe` (NSIS) dan `.msi`.
+   - `lapakasir-android` berisi `Lapakasir.apk` (untuk HP/tablet ARM, yaitu hampir semua perangkat Android).
+3. Untuk APK: salin ke HP, buka, lalu izinkan "Instal aplikasi tak dikenal".
+
+Artifact hanya bisa diunduh oleh akun GitHub yang login dan hilang setelah 90 hari. Untuk unduhan publik, buat tag versi; hasil build otomatis dilampirkan ke halaman **Releases**:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+### Kunci tanda tangan Android
+
+Android hanya mau meng-update aplikasi yang ditandatangani dengan kunci yang **sama**. Tanpa pengaturan, workflow memakai kunci sementara yang berbeda setiap build, sehingga versi baru harus di-uninstall dulu (dan **datanya ikut terhapus**). Buat kunci tetap sekali saja:
+
+```bash
+keytool -genkeypair -v -keystore lapakasir.jks -alias lapakasir -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Lalu di GitHub: **Settings → Secrets and variables → Actions → New repository secret**, tambahkan:
+
+| Secret | Isi |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Isi file `lapakasir.jks` dalam base64 (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lapakasir.jks"))`, Linux/Mac: `base64 -w0 lapakasir.jks`) |
+| `ANDROID_KEYSTORE_PASSWORD` | Password keystore |
+| `ANDROID_KEY_ALIAS` | `lapakasir` (alias di perintah di atas) |
+
+Simpan `lapakasir.jks` dan password-nya baik-baik dan **jangan di-commit**. Kalau hilang, aplikasi yang sudah terpasang tidak bisa di-update lagi.
+
+### Build sendiri
+
+Kebutuhan umum: Node.js dan `npm install` seperti di [Mulai Cepat](#mulai-cepat), lalu [Rust](https://rustup.rs) (stable).
+
+**Windows (.exe / .msi)**
+
+1. Pasang [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) dengan workload **Desktop development with C++** (termasuk Windows SDK). WebView2 sudah ada di Windows 10/11.
+2. Jalankan:
+
+   ```bash
+   npm run tauri dev     # jendela aplikasi dengan hot reload
+   npm run tauri build   # installer di src-tauri/target/release/bundle/
+   ```
+
+Untuk Mac dan Linux, ikuti [prasyarat Tauri](https://v2.tauri.app/start/prerequisites/); perintahnya sama. Installer Mac harus di-build di Mac.
+
+**Android (.apk)**
+
+1. Pasang JDK 17 dan [Android Studio](https://developer.android.com/studio). Di **SDK Manager**, pasang Android SDK Platform, Build-Tools, Command-line Tools, dan **NDK (Side by side)**.
+2. Atur environment variable (contoh PowerShell, sesuaikan versi NDK yang terpasang):
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("JAVA_HOME", "C:\Program Files\Android\Android Studio\jbr", "User")
+   [Environment]::SetEnvironmentVariable("ANDROID_HOME", "$env:LOCALAPPDATA\Android\Sdk", "User")
+   [Environment]::SetEnvironmentVariable("NDK_HOME", "$env:LOCALAPPDATA\Android\Sdk\ndk\27.2.12479018", "User")
+   ```
+
+3. Buka terminal baru, lalu:
+
+   ```bash
+   npm run tauri android init                              # sekali saja, membuat src-tauri/gen/android
+   npm run tauri icon "public/Lapakasir Logo.png"          # pasang ikon Lapakasir ke proyek Android
+   npm run tauri android dev                               # jalankan di HP (USB debugging) atau emulator
+   npm run tauri android build -- --apk --target aarch64 armv7
+   ```
+
+   APK release ada di `src-tauri/gen/android/app/build/outputs/apk/` dan masih perlu ditandatangani (`apksigner`), atau buka folder `src-tauri/gen/android` di Android Studio lalu **Build → Generate Signed App Bundle / APK**.
+
+iOS juga didukung Tauri, tetapi hanya bisa di-build di Mac dengan Xcode.
+
+### Batasan versi aplikasi
+
+- **Printer Bluetooth belum bisa** di aplikasi Windows dan Android, karena WebView-nya tidak menyediakan Web Bluetooth. Untuk sementara pakai versi web di Chrome/Edge, atau printer kabel di Windows.
+- **Cetak lewat dialog print** jalan di Windows, tetapi tidak di Android.
+- Data aplikasi terpisah dari data versi web di browser. Pindahkan dengan Export/Import Backup.
+
 ## Data, Backup, dan Pindah Perangkat
 
 - Data disimpan di **IndexedDB** browser (lewat [Dexie](https://dexie.org)), bukan di server. Setiap perangkat punya datanya sendiri.
@@ -173,7 +259,7 @@ npm run preview
 | Perangkat | Cara pakai |
 |---|---|
 | Printer thermal **kabel (USB)** | Pilih printer "Cetak" di pengaturan. Struk dikirim lewat dialog print sistem; driver printer harus sudah terpasang di Windows/Mac. |
-| Printer thermal **Bluetooth** | Hanya printer Bluetooth Low Energy (BLE), di Chrome/Edge Android dan desktop. Tidak didukung di iPhone. |
+| Printer thermal **Bluetooth** | Hanya printer Bluetooth Low Energy (BLE), di Chrome/Edge Android dan desktop. Tidak didukung di iPhone, dan belum di aplikasi desktop/Android. |
 | Scanner barcode **USB** | Tidak perlu pengaturan. Scanner mengetik kode ke kolom cari lalu menekan Enter. |
 
 Kertas struk 58 mm dan 80 mm didukung. Header, footer, dan isi struk bisa diatur di Pengaturan → Printer.
@@ -199,6 +285,7 @@ Setiap pengguna masuk dengan PIN 6 angka.
 | Antarmuka | React 19, TypeScript, Tailwind CSS v4, Radix UI, ikon Lucide, font Geist |
 | Data | Dexie (IndexedDB), Zustand |
 | Build dan offline | Vite, vite-plugin-pwa (service worker) |
+| Aplikasi desktop dan Android | Tauri 2 (Rust), GitHub Actions |
 | Export dan QR | SheetJS (XLSX), qrcode, jsQR, html-to-image |
 | Pengujian | Vitest, Testing Library, fake-indexeddb |
 
@@ -216,6 +303,8 @@ src/
 └── styles/         # Token warna, font, dan gaya global
 docs/screenshots/   # Gambar untuk README ini
 public/             # Logo, favicon, dan ikon aplikasi
+src-tauri/          # Pembungkus aplikasi desktop dan Android (Tauri)
+.github/workflows/  # Build otomatis .exe dan .apk
 ```
 
 ## Perintah
@@ -228,10 +317,14 @@ public/             # Logo, favicon, dan ikon aplikasi
 | `npm run preview` | Menjalankan hasil build |
 | `npm test` | Menjalankan semua tes |
 | `npm run typecheck` | Cek tipe TypeScript saja |
+| `npm run tauri dev` | Menjalankan aplikasi desktop (butuh Rust) |
+| `npm run tauri build` | Membuat installer desktop |
+| `npm run tauri android build` | Membuat APK Android (butuh Android SDK dan NDK) |
 
 ## Rencana
 
-- [ ] Bungkus menjadi aplikasi **Android/iOS** dengan Capacitor dan **desktop** (Windows/Mac) dengan Tauri, tanpa menulis ulang kode.
+- [x] Bungkus menjadi aplikasi **desktop** dan **Android** dengan Tauri, tanpa menulis ulang kode.
+- [ ] Build **iOS** (butuh Mac).
 - [ ] Pindah penyimpanan ke **SQLite** di versi aplikasi supaya data lebih awet.
-- [ ] Plugin printer Bluetooth native agar bisa dipakai di iPhone.
+- [ ] Plugin printer Bluetooth native agar bisa dipakai di aplikasi desktop, Android, dan iPhone.
 - [ ] Sinkronisasi antar perangkat (misalnya HP kasir dan laptop pemilik), yang membutuhkan server.
